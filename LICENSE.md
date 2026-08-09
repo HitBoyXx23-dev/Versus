@@ -89,4 +89,4 @@ for already released copies unless the applicable project expressly grants an op
 IMPORTANT REVIEW NOTICE
 This is a custom draft for comparison and review, not legal advice. It is not automatically OSI-approved
 or an official SPDX-listed license. Obtain qualified legal review before relying on it for important,
-commercial, jointly owned, or company-owned intellectual property.
+commercial, jointly owned, or company-owned intellectual property..
