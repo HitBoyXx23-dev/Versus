@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Versus</title>
+  <link rel="icon" href="/verus.ico" sizes="any">
+  <link rel="stylesheet" href="/style.css?v=versus-1">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand"><img src="/verus.png?v=versus-logo-2" alt="" class="side-brand-logo"><span class="brand-word">Versus</span></div>
+    <button class="nav-item new" id="newChat"><span class="nav-icon">✎</span>New chat</button>
+    <button class="nav-item" id="sourceButton"><span class="nav-icon">▥</span>Sources</button>
+    <button class="nav-item" id="settingsButton"><span class="nav-icon">⚙</span>Settings</button>
+    <div class="section-label">Recent</div>
+    <div class="history" id="history"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu" id="menu">☰</button>
+      <div class="app-title" id="pageTitle"></div>
+    </header>
+
+    <section class="chat" id="chatPage">
+      <div class="hero" id="hero"><div><h1>Who wins?</h1><p>Compare any fictional characters from anime, games, comics, novels, movies, and more.</p></div></div>
+      <div class="messages" id="messages"></div>
+    </section>
+
+    <section class="settings-page" id="settingsPage">
+      <div class="settings-shell">
+        <div class="settings-header">
+          <h1>Settings</h1>
+          <p>Control how Versus looks and behaves on this browser.</p>
+        </div>
+        <div class="settings-group">
+          <h2>Current chat</h2>
+          <div class="setting-row">
+            <div><b>Current chat rules</b><span>Combine multiple rules, such as Anime only + Strongest form + Equal speed.</span></div>
+            <button class="mode-setting-button" id="settingCurrentModeButton" type="button"><span id="settingCurrentModeLabel">All fully adapted</span><span>›</span></button>
+          </div>
+          <div class="setting-row">
+            <div><b>Manage current chat theories</b><span>Add, review, or delete hypothetical assumptions for the open conversation.</span></div>
+            <button class="secondary-button" id="manageTheories">Open theories</button>
+          </div>
+          <div class="setting-row">
+            <div><b>Clear current chat theories</b><span>Remove every hypothetical assumption from the active conversation.</span></div>
+            <button class="secondary-button" id="clearCurrentTheories">Clear</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h2>Comparisons</h2>
+          <div class="setting-row">
+            <div><b>Default rules</b><span>Choose the mode combination used when you create a new chat.</span></div>
+            <button class="mode-setting-button" id="settingDefaultModeButton" type="button"><span id="settingDefaultModeLabel">All fully adapted</span><span>›</span></button>
+          </div>
+          <div class="setting-row">
+            <div><b>Response detail</b><span>Choose how much matchup analysis each answer should include.</span></div>
+            <select id="settingOutputDetail">
+              <option value="full">Full analysis</option>
+              <option value="detailed">Detailed</option>
+              <option value="standard">Standard</option>
+              <option value="paragraph">Paragraph</option>
+              <option value="sentence">One sentence</option>
+              <option value="verdict">Verdict only</option>
+              <option value="verdict_stats">Verdict + stats</option>
+              <option value="stats">Stats only</option>
+              <option value="abilities">Abilities only</option>
+              <option value="reasons">Reasons only</option>
+              <option value="win_conditions">Win conditions only</option>
+              <option value="sources">Sources only</option>
+              <option value="theories">Theories only</option>
+            </select>
+          </div>
+          <label class="setting-row">
+            <div><b>Show source cards</b><span>Show wiki links under comparison answers.</span></div>
+            <input type="checkbox" id="settingSources">
+          </label>
+          <label class="setting-row">
+            <div><b>Show canon version cards</b><span>Show the selected canon/source version for each character.</span></div>
+            <input type="checkbox" id="settingCanon">
+          </label>
+          <label class="setting-row">
+            <div><b>Show composer hint</b><span>Show the small adaptation/source note below the message box.</span></div>
+            <input type="checkbox" id="settingHint">
+          </label>
+        </div>
+        <div class="settings-group">
+          <h2>Theories & hypotheticals</h2>
+          <label class="setting-row">
+            <div><b>Enable theories</b><span>Allow user-supplied hypothetical assumptions to affect matchup results.</span></div>
+            <input type="checkbox" id="settingTheoriesEnabled">
+          </label>
+          <label class="setting-row">
+            <div><b>Keep canon-only verdict</b><span>Always show the canon result separately before applying theories.</span></div>
+            <input type="checkbox" id="settingCanonVerdict">
+          </label>
+          <label class="setting-row">
+            <div><b>Apply theories to multi-character fights</b><span>Use saved theories in gauntlets and free-for-all comparisons.</span></div>
+            <input type="checkbox" id="settingTheoryGauntlets">
+          </label>
+          <div class="setting-row">
+            <div><b>Default theory strength</b><span>Preselected confidence when adding a new theory.</span></div>
+            <select id="settingTheoryStrength">
+              <option value="possible">Possible</option>
+              <option value="likely">Likely</option>
+              <option value="assume_true">Assume true</option>
+              <option value="decisive">Decisive if relevant</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><b>Default theory effect</b><span>Let the engine detect the effect or choose a default category.</span></div>
+            <select id="settingTheoryEffect">
+              <option value="auto">Auto-detect</option>
+              <option value="resources">Unlimited resources / stamina</option>
+              <option value="reality">Reality / world influence</option>
+              <option value="outcome">Outcome / world-obedience control</option>
+              <option value="power">Raw power</option>
+              <option value="speed">Speed</option>
+              <option value="durability">Durability / defense</option>
+              <option value="hax">Special ability / hax</option>
+              <option value="immortality">Immortality / survival</option>
+              <option value="fate">Fate / probability / narrative influence</option>
+              <option value="broad">Broad power amplification</option>
+              <option value="other">Other matchup advantage</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h2>Chat commands</h2>
+          <div class="command-grid">
+            <div><code>#settings</code><span>Open Settings</span></div>
+            <div><code>#sources</code><span>Open automatic wiki sources</span></div>
+            <div><code>#theories</code><span>Open theory manager</span></div>
+            <div><code>#modes</code><span>Edit current chat rules</span></div>
+            <div><code>#new</code><span>Start a new chat</span></div>
+            <div><code>#image</code><span>Upload an image to identify a character</span></div>
+            <div><code>#help</code><span>Show available commands</span></div>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h2>Chat</h2>
+          <label class="setting-row">
+            <div><b>Enter to send</b><span>Press Enter to send. Shift+Enter starts a new line.</span></div>
+            <input type="checkbox" id="settingEnterSend">
+          </label>
+          <label class="setting-row">
+            <div><b>Compact messages</b><span>Reduce spacing between messages and result sections.</span></div>
+            <input type="checkbox" id="settingCompact">
+          </label>
+          <label class="setting-row">
+            <div><b>Confirm before deleting chats</b><span>Ask before removing a conversation from Recent.</span></div>
+            <input type="checkbox" id="settingConfirmDelete">
+          </label>
+          <label class="setting-row">
+            <div><b>Interface animations</b><span>Use smooth message, modal, settings, sidebar, and menu transitions.</span></div>
+            <input type="checkbox" id="settingAnimations">
+          </label>
+        </div>
+
+        <div class="settings-group network-group">
+          <h2>Network access</h2>
+          <div class="network-card">
+            <div class="network-card-head"><div><b>Open Versus on another device</b><span>Connect the other device to the same Wi-Fi or LAN, then open this address.</span></div><span class="network-live"><i></i>Port 5001</span></div>
+            <div class="network-url-row"><code id="networkLanUrl">Detecting local address…</code><button class="secondary-button" id="copyNetworkUrl" type="button">Copy</button></div>
+            <div class="network-meta"><span>Local: <code id="networkLocalUrl">http://127.0.0.1:5001</code></span><span id="networkHelp">Windows Firewall may ask for permission. Allow Versus on Private networks.</span></div>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h2>Branding</h2>
+          <div class="brand-preview">
+            <img src="/verus.png" alt="Versus logo" class="brand-preview-logo">
+            <div><b class="brand-preview-word">VERSUS</b><span>Official Versus logo.</span></div>
+          </div>
+        </div>
+        <div class="settings-group danger-group">
+          <h2>Data</h2>
+          <div class="setting-row">
+            <div><b>Reset interface settings</b><span>Restore the default settings without deleting chats.</span></div>
+            <button class="secondary-button" id="resetSettings">Reset</button>
+          </div>
+          <div class="setting-row">
+            <div><b>Delete all chats</b><span>Remove all conversations and their saved theories from this browser.</span></div>
+            <button class="danger-button" id="clearChats">Delete all</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="composer-wrap" id="composerWrap">
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Goku vs Rimuru Tempest"></textarea>
+        <div class="composer-bottom composer-bottom-simple">
+          <button id="imageButton" class="image-upload-button" type="button" aria-label="Upload image" title="Identify a character from an image">＋</button>
+          <input id="imageInput" type="file" accept="image/*" hidden>
+          <button id="send" class="send" aria-label="Send">↑</button>
+        </div>
+      </div>
+      <div class="hint" id="composerHint">Anime when sufficiently adapted; otherwise the furthest original canon source.</div>
+      <div class="accuracy-hint">Versus may be wrong or sources may disagree. Check the linked wiki pages before treating a result as definitive.</div>
+    </footer>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="sourcesModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Sources</h2><button id="closeSources">×</button></div>
+    <p>Public wiki sources are loaded automatically. They are used as reference indexes for canon feats, profile data, and character identity across anime, games, comics, and other fiction.</p>
+    <div id="sourceList" class="source-list"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="imageModal">
+  <div class="modal image-id-modal">
+    <div class="modal-head"><div><h2>Identify character</h2><p>Upload an anime, game, comic, or character image.</p></div><button id="closeImageModal">×</button></div>
+    <div class="image-id-layout">
+      <div class="image-preview-box"><img id="imagePreview" alt="Uploaded character preview"></div>
+      <div class="image-id-results">
+        <div id="imageIdStatus" class="image-id-status">Choose an image to begin.</div>
+        <div id="imageCandidateList" class="image-candidate-list"></div>
+        <div id="imageSeriesList" class="image-series-list"></div>
+        <div class="image-teach-box">
+          <div><b>Teach Versus locally</b><span>If online matching fails, save a character name for this image fingerprint. The image itself is not stored.</span></div>
+          <div class="image-teach-row"><input id="imageTeachName" autocomplete="off" placeholder="Character name, e.g. Cid Kagenou"><button id="teachImageButton" class="secondary-button" type="button">Remember</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="image-id-footer"><span>Images are matched through reverse-image services when available. Local image memory stores only a small perceptual fingerprint and character name in this browser, not the uploaded image.</span><button id="chooseAnotherImage" class="secondary-button" type="button">Choose another</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="theoryModal">
+  <div class="modal theory-modal">
+    <div class="modal-head"><h2>Theories & hypotheticals</h2><button id="closeTheories">×</button></div>
+    <p>Add assumptions without turning them into canon facts. Every result keeps a separate canon-only verdict.</p>
+    <div class="theory-form">
+      <div class="theory-grid">
+        <select id="theoryScope">
+          <option value="chat">Current chat only</option>
+          <option value="global">Global — every chat</option>
+        </select>
+        <select id="theoryTarget">
+          <option value="a">First character</option>
+          <option value="b">Second character</option>
+          <option value="both">Both / all characters</option>
+          <option value="specific">Specific character</option>
+        </select>
+      </div>
+      <input id="theorySpecificCharacter" class="theory-specific-input" autocomplete="off" placeholder="Specific character name, e.g. Cid Kagenou">
+      <textarea id="theoryClaim" rows="2" placeholder="Example: Shadow has unlimited mana"></textarea>
+      <div class="theory-grid">
+        <select id="theoryEffect">
+          <option value="auto">Auto-detect effect</option>
+          <option value="resources">Unlimited resources / stamina</option>
+          <option value="reality">Reality / world influence</option>
+          <option value="outcome">Outcome / world-obedience control</option>
+          <option value="power">Raw power</option>
+          <option value="speed">Speed</option>
+          <option value="durability">Durability / defense</option>
+          <option value="hax">Special ability / hax</option>
+          <option value="immortality">Immortality / survival</option>
+          <option value="fate">Fate / probability / narrative influence</option>
+          <option value="broad">Broad power amplification</option>
+          <option value="other">Other matchup advantage</option>
+        </select>
+        <select id="theoryStrength">
+          <option value="possible">Possible</option>
+          <option value="likely">Likely</option>
+          <option value="assume_true" selected>Assume true</option>
+          <option value="decisive">Decisive if relevant</option>
+        </select>
+      </div>
+      <button id="addTheory" class="add-theory">Add theory</button>
+    </div>
+    <div id="theoryList" class="theory-list"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modeSettingsModal">
+  <div class="modal mode-settings-modal">
+    <div class="modal-head"><div><h2 id="modeSettingsTitle">Choose mode</h2><p id="modeSettingsSubtitle">Choose how comparisons are evaluated.</p></div><button id="closeModeSettings">×</button></div>
+    <div class="mode-selected-summary"><span>Active</span><b id="modeSettingsSelected">All fully adapted</b></div><div class="mode-settings-search"><span>⌕</span><input id="settingsModeSearch" autocomplete="off" placeholder="Search modes and rules"></div>
+    <div class="mode-settings-tabs" id="settingsModeTabs"></div>
+    <div class="mode-settings-list" id="settingsModeList"></div><div class="mode-settings-footer"><span>Select multiple compatible rules. Source continuities remain mutually exclusive.</span><button id="doneModeSettings" type="button">Done</button></div>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

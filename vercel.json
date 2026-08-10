@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{cache/**,__pycache__/**,*.zip}"
+    }
+  }
+}
