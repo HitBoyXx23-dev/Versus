@@ -56,6 +56,7 @@ WIKI_SOURCES = [
     ("Bleach Wiki", "bleach.fandom.com", "/api.php", 80, "lore"),
     ("Jujutsu Kaisen Wiki", "jujutsu-kaisen.fandom.com", "/api.php", 80, "lore"),
     ("One-Punch Man Wiki", "onepunchman.fandom.com", "/api.php", 80, "lore"),
+    ("Soul Eater Wiki", "souleater.fandom.com", "/api.php", 80, "lore"),
     ("Sonic Wiki Zone", "sonic.fandom.com", "/api.php", 80, "lore"),
     ("Pokémon Wiki", "pokemon.fandom.com", "/api.php", 76, "lore"),
     ("Kingdom Hearts Wiki", "kingdomhearts.fandom.com", "/api.php", 76, "lore"),
@@ -166,6 +167,11 @@ CHARACTER_ALIASES = {
     "sung jin woo": "Sung Jin-Woo",
     "jin woo": "Sung Jin-Woo",
     "anos": "Anos Voldigoad",
+    "asura": "Kishin Asura",
+    "kishin asura": "Kishin Asura",
+    "asura soul eater": "Kishin Asura",
+    "asura from soul eater": "Kishin Asura",
+    "soul eater asura": "Kishin Asura",
     "dazai": "Osamu Dazai",
     "osamu dazai": "Osamu Dazai",
     "dazai osamu": "Osamu Dazai",
@@ -195,7 +201,7 @@ ROUTE_HINTS = {
     "luffy": ["onepiece.fandom.com"], "zoro": ["onepiece.fandom.com"], "kaido": ["onepiece.fandom.com"],
     "ichigo": ["bleach.fandom.com"], "aizen": ["bleach.fandom.com"],
     "gojo": ["jujutsu-kaisen.fandom.com"], "sukuna": ["jujutsu-kaisen.fandom.com"],
-    "dazai": ["vsbattles.fandom.com"], "osamu dazai": ["vsbattles.fandom.com"],
+    "dazai": ["vsbattles.fandom.com"], "osamu dazai": ["vsbattles.fandom.com"], "asura": ["souleater.fandom.com", "vsbattles.fandom.com"], "kishin asura": ["souleater.fandom.com", "vsbattles.fandom.com"], "asura soul eater": ["souleater.fandom.com", "vsbattles.fandom.com"],
     "saitama": ["onepunchman.fandom.com"], "garou": ["onepunchman.fandom.com"],
     "sonic": ["sonic.fandom.com"], "shadow": ["sonic.fandom.com"],
     "cloud": ["finalfantasy.fandom.com"], "sephiroth": ["finalfantasy.fandom.com"], "sora": ["kingdomhearts.fandom.com"], "joker": ["megamitensei.fandom.com"],
@@ -237,6 +243,7 @@ CANON_POLICIES = {
     "sung jin-woo": {"version": "Peak canon Sung Jin-Woo", "source": "Solo Leveling novel continuity", "medium": "novel", "reason": "the anime has not adapted his complete progression"},
     "anos voldigoad": {"version": "Latest canon Anos Voldigoad", "source": "The Misfit of Demon King Academy light novel", "medium": "light novel", "reason": "the anime has not adapted the complete light-novel progression"},
     "anos": {"version": "Latest canon Anos Voldigoad", "source": "The Misfit of Demon King Academy light novel", "medium": "light novel", "reason": "the anime has not adapted the complete light-novel progression"},
+    "kishin asura": {"version": "Peak canon Kishin Asura", "source": "Soul Eater manga/source material", "medium": "manga", "reason": "use Asura the Kishin from Soul Eater and keep him separate from unrelated characters named Asura"},
     "akuto sai": {"version": "Strongest demonstrated canon Akuto Sai", "source": "Demon King Daimao source material", "medium": "novel/anime source material", "reason": "use the strongest demonstrated canon version without mixing non-canon composites"},
     "akuto": {"version": "Strongest demonstrated canon Akuto Sai", "source": "Demon King Daimao source material", "medium": "novel/anime source material", "reason": "use the strongest demonstrated canon version without mixing non-canon composites"},
     "yogiri takatou": {"version": "Peak canon Yogiri Takatou", "source": "My Instant Death Ability light novel", "medium": "light novel", "reason": "the anime does not cover the complete source progression"},
@@ -521,6 +528,104 @@ def norm(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
 
 
+
+AMBIGUOUS_CHARACTER_MAP = {
+    "asura": [
+        {"name": "Asura", "query": "Kishin Asura", "franchise": "Soul Eater", "media": "Anime / Manga"},
+        {"name": "Asura Otsutsuki", "query": "Asura Otsutsuki", "franchise": "Naruto", "media": "Anime / Manga"},
+        {"name": "Asura", "query": "Asura Asura's Wrath", "franchise": "Asura's Wrath", "media": "Video game"}
+    ],
+    "shadow": [
+        {"name": "Shadow", "query": "Cid Kagenou", "franchise": "The Eminence in Shadow", "media": "Anime / Light novel"},
+        {"name": "Shadow the Hedgehog", "query": "Shadow the Hedgehog", "franchise": "Sonic the Hedgehog", "media": "Video game / Animation"}
+    ],
+    "joker": [
+        {"name": "Joker", "query": "Joker Persona 5", "franchise": "Persona 5", "media": "Video game / Anime"},
+        {"name": "The Joker", "query": "Joker DC Comics", "franchise": "DC", "media": "Comics / Movies / TV"}
+    ],
+    "saber": [
+        {"name": "Saber / Artoria Pendragon", "query": "Artoria Pendragon", "franchise": "Fate", "media": "Visual novel / Anime / Game"},
+        {"name": "Saber Alter", "query": "Saber Alter", "franchise": "Fate", "media": "Visual novel / Anime / Game"}
+    ],
+    "raven": [
+        {"name": "Raven", "query": "Raven DC Comics", "franchise": "DC / Teen Titans", "media": "Comics / TV"},
+        {"name": "Raven", "query": "Raven Tekken", "franchise": "Tekken", "media": "Video game"}
+    ],
+    "zero": [
+        {"name": "Zero", "query": "Zero Mega Man X", "franchise": "Mega Man X", "media": "Video game"},
+        {"name": "Zero / Lelouch", "query": "Lelouch vi Britannia", "franchise": "Code Geass", "media": "Anime"},
+        {"name": "Zero", "query": "Zero Drakengard 3", "franchise": "Drakengard", "media": "Video game"}
+    ],
+    "dante": [
+        {"name": "Dante", "query": "Dante Devil May Cry", "franchise": "Devil May Cry", "media": "Video game / Anime"},
+        {"name": "Dante", "query": "Dante Dante's Inferno", "franchise": "Dante's Inferno", "media": "Video game"}
+    ],
+    "hercules": [
+        {"name": "Hercules", "query": "Hercules Marvel Comics", "franchise": "Marvel", "media": "Comics"},
+        {"name": "Hercules", "query": "Hercules Disney", "franchise": "Disney Hercules", "media": "Movie / TV"},
+        {"name": "Heracles", "query": "Heracles Fate", "franchise": "Fate", "media": "Visual novel / Anime / Game"}
+    ],
+    "phoenix": [
+        {"name": "Phoenix / Jean Grey", "query": "Jean Grey Phoenix", "franchise": "Marvel / X-Men", "media": "Comics / Movies / TV"},
+        {"name": "Phoenix Ikki", "query": "Phoenix Ikki", "franchise": "Saint Seiya", "media": "Anime / Manga"}
+    ]
+}
+
+def ambiguous_candidates(value: str) -> list[dict]:
+    raw = norm(value)
+    if not raw:
+        return []
+    known = [dict(x) for x in AMBIGUOUS_CHARACTER_MAP.get(raw, [])]
+    if known:
+        return known
+    found = []
+    seen = set()
+    try:
+        data = safe_get(api_url(ACDB_SOURCE[1], ACDB_SOURCE[2]), params={"character_q": value}).json()
+        for item in data.get("search_results", []) if isinstance(data, dict) else []:
+            name = clean_text(item.get("name", ""))
+            franchise = clean_text(item.get("anime_name", ""))
+            if not name or not franchise or title_score(value, name) < 88:
+                continue
+            key = (norm(name), norm(franchise))
+            if key in seen:
+                continue
+            seen.add(key)
+            found.append({"name": name, "query": name, "franchise": franchise, "media": "Anime / Manga"})
+            if len(found) >= 5:
+                break
+    except Exception:
+        pass
+    try:
+        data = safe_get("https://www.wikidata.org/w/api.php", params={"action": "wbsearchentities", "search": value, "language": "en", "uselang": "en", "type": "item", "limit": 10, "format": "json"}).json().get("search", [])
+        for item in data:
+            label = clean_text(item.get("label", ""))
+            desc = clean_text(item.get("description", ""))
+            low = desc.lower()
+            if not label or title_score(value, label) < 88 or not any(x in low for x in ("fictional", "character", "protagonist", "antagonist", "superhero", "supervillain")):
+                continue
+            key = (norm(label), norm(desc))
+            if key in seen:
+                continue
+            seen.add(key)
+            media = "Fiction"
+            if "video game" in low or "videogame" in low:
+                media = "Video game"
+            elif "anime" in low or "manga" in low:
+                media = "Anime / Manga"
+            elif "comic" in low:
+                media = "Comics"
+            elif "television" in low or "tv" in low:
+                media = "TV series"
+            elif "film" in low or "movie" in low:
+                media = "Movie"
+            found.append({"name": label, "query": label, "franchise": desc or "Fictional character", "media": media})
+            if len(found) >= 6:
+                break
+    except Exception:
+        pass
+    return found if len(found) > 1 else []
+
 def resolve_character_name(value: str) -> str:
     raw = norm(value)
     if not raw:
@@ -594,6 +699,8 @@ KNOWN_PAGE_TITLES = {
     ("vsbattles.fandom.com", "son goku"): "Son Goku (DBS Manga)",
     ("dragonball.fandom.com", "son goku"): "Goku",
     ("vsbattles.fandom.com", "doctor doom"): "Doctor Doom",
+    ("vsbattles.fandom.com", "kishin asura"): "Kishin Asura",
+    ("souleater.fandom.com", "kishin asura"): "Asura",
     ("marvel.fandom.com", "doctor doom"): "Victor von Doom (Earth-616)",
     ("vsbattles.fandom.com", "akuto sai"): "Akuto Sai",
     ("ichibanushiro.fandom.com", "akuto sai"): "Akuto Sai",
@@ -608,6 +715,7 @@ TITLE_QUALIFIER_HINTS = {
     "son goku": ("dragon ball", "dbs", "super", "manga", "anime", "xeno", "heroes"),
     "xeno goku": ("xeno", "dragon ball", "heroes"),
     "doctor doom": ("marvel", "earth 616", "victor von doom", "doctor doom"),
+    "kishin asura": ("soul eater", "kishin", "madness", "vajra", "death"),
     "akuto sai": ("akuto", "demon king daimao", "ichiban ushio", "ichibanushiro"),
     "thanos": ("marvel", "earth 616", "marvel comics"),
 }
@@ -1077,13 +1185,13 @@ def candidate_sources(query: str) -> tuple[list, list]:
 def research_character(query: str, mode: str = "all_fully_adapted") -> Character:
     query = resolve_character_name(query)
     mode = mode if mode in COMPARISON_MODES else "all_fully_adapted"
-    cached = load_cache("fullcanon-v16:" + mode + ":" + query)
+    cached = load_cache("fullcanon-v18:" + mode + ":" + query)
     if cached:
         return Character(**cached)
     if mode == "pre_reincarnation":
         pre = builtin_character(query, mode)
         if pre and norm(pre.title) in PRE_REINCARNATION_FALLBACKS:
-            save_cache("fullcanon-v16:" + mode + ":" + query, asdict(pre))
+            save_cache("fullcanon-v18:" + mode + ":" + query, asdict(pre))
             return pre
 
     found: list[SourcePage] = []
@@ -1119,12 +1227,12 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
             unique[p.url] = p
     found = sorted(unique.values(), key=lambda p: p.quality, reverse=True)
     if not found:
-        stale = load_cache_stale("fullcanon-v16:" + mode + ":" + query)
+        stale = load_cache_stale("fullcanon-v18:" + mode + ":" + query)
         if stale:
             return Character(**stale)
         canonical = resolve_character_name(query)
         if norm(canonical) != norm(query):
-            stale = load_cache_stale("fullcanon-v16:" + mode + ":" + canonical)
+            stale = load_cache_stale("fullcanon-v18:" + mode + ":" + canonical)
             if stale:
                 stale["query"] = query
                 return Character(**stale)
@@ -1174,7 +1282,7 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
         scraped_at=int(time.time()),
         canon=canon_policy_for(query, mode),
     )
-    save_cache("fullcanon-v16:" + mode + ":" + query, asdict(char))
+    save_cache("fullcanon-v18:" + mode + ":" + query, asdict(char))
     return char
 
 
@@ -1222,6 +1330,25 @@ PRE_REINCARNATION_FALLBACKS = {
 }
 
 KNOWN_CHARACTER_FALLBACKS = {
+    "kishin asura": {
+        "title": "Kishin Asura",
+        "summary": "Asura is the Kishin and a major antagonist of Soul Eater. He is associated with madness, fear, soul-based abilities and overwhelming supernatural power within the Soul Eater setting.",
+        "stats": {
+            "tier": "Varies by sourced Soul Eater scaling and continuity interpretation",
+            "attack_potency": "High-end supernatural scaling through the Soul Eater setting; use retrieved profile evidence when available",
+            "durability": "High supernatural durability with soul-based and Kishin traits",
+            "speed": "Superhuman to much higher combat/reaction speed depending on sourced profile",
+            "stamina": "Extremely high supernatural stamina",
+            "range": "Melee to large-scale supernatural range through madness and soul-based effects",
+            "intelligence": "Experienced combatant and highly dangerous manipulator of fear and madness",
+            "powers_abilities": "Madness manipulation, fear manipulation, soul manipulation, energy projection, flight, regeneration, supernatural perception, Kishin physiology and Vajra-related combat abilities depending on source",
+            "weaknesses": "Profile details depend on manga/anime continuity and sourced interpretation"
+        },
+        "sources": [
+            {"name": "Soul Eater Wiki", "host": "souleater.fandom.com", "title": "Asura", "url": "https://souleater.fandom.com/wiki/Asura", "kind": "lore"},
+            {"name": "VS Battles Wiki", "host": "vsbattles.fandom.com", "title": "Kishin Asura", "url": "https://vsbattles.fandom.com/wiki/Kishin_Asura", "kind": "scaling"}
+        ]
+    },
     "akuto sai": {
         "title": "Akuto Sai",
         "summary": "Akuto Sai is the protagonist of Demon King Daimao. His strongest-version scaling is highly interpretation-sensitive because source discussions connect him to the Computer Gods, Formless Power, and higher metaphysical layers of the setting.",
@@ -2714,7 +2841,7 @@ def favicon():
 
 @app.get("/api/health")
 def health():
-    return jsonify({"ok": True, "mode": "all_fully_adapted", "sources": len(WIKI_SOURCES) + 1 + len(UNIVERSAL_DISCOVERY), "engine": "universal-discovery-v14"})
+    return jsonify({"ok": True, "mode": "all_fully_adapted", "sources": len(WIKI_SOURCES) + 1 + len(UNIVERSAL_DISCOVERY), "engine": "identity-disambiguation-v18"})
 
 @app.get("/api/modes")
 def modes():
@@ -2723,6 +2850,16 @@ def modes():
 @app.get("/api/sources")
 def sources():
     return jsonify({"sources": [{"name":s[0],"host":s[1],"kind":s[4]} for s in WIKI_SOURCES] + [{"name":ACDB_SOURCE[0],"host":ACDB_SOURCE[1],"kind":ACDB_SOURCE[4]}] + [{"name":"AniList","host":"graphql.anilist.co","kind":"identity"},{"name":"MyAnimeList via Jikan","host":"api.jikan.moe","kind":"identity"},{"name":"Wikidata","host":"www.wikidata.org","kind":"identity"},{"name":"PokéAPI","host":"pokeapi.co","kind":"identity"},{"name":"SWAPI","host":"swapi.dev","kind":"identity"},{"name":"Rick and Morty API","host":"rickandmortyapi.com","kind":"identity"}]})
+
+
+@app.post("/api/disambiguate")
+def api_disambiguate():
+    body = request.get_json(force=True) or {}
+    q = clean_text(body.get("query", ""))
+    if not q:
+        return jsonify({"query": q, "ambiguous": False, "candidates": []})
+    candidates = ambiguous_candidates(q)
+    return jsonify({"query": q, "ambiguous": len(candidates) > 1, "candidates": candidates})
 
 @app.post("/api/character")
 def api_character():
