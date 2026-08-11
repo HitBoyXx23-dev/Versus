@@ -55,6 +55,7 @@ WIKI_SOURCES = [
     ("One Piece Wiki", "onepiece.fandom.com", "/api.php", 80, "lore"),
     ("Bleach Wiki", "bleach.fandom.com", "/api.php", 80, "lore"),
     ("Jujutsu Kaisen Wiki", "jujutsu-kaisen.fandom.com", "/api.php", 80, "lore"),
+    ("Rent-A-Girlfriend Wiki", "kanojo-okarishimasu.fandom.com", "/api.php", 76, "lore"),
     ("One-Punch Man Wiki", "onepunchman.fandom.com", "/api.php", 80, "lore"),
     ("Soul Eater Wiki", "souleater.fandom.com", "/api.php", 80, "lore"),
     ("Sonic Wiki Zone", "sonic.fandom.com", "/api.php", 80, "lore"),
@@ -134,6 +135,8 @@ CHARACTER_ALIASES = {
     "rimuru": "Rimuru Tempest",
     "rimuru tempest": "Rimuru Tempest",
     "saitama": "Saitama",
+    "mumen rider": "Mumen Rider",
+    "mumen": "Mumen Rider",
     "superman": "Superman",
     "batman": "Batman",
     "thanos": "Thanos",
@@ -146,6 +149,9 @@ CHARACTER_ALIASES = {
     "victor von doom": "Doctor Doom",
     "gojo": "Satoru Gojo",
     "satoru gojo": "Satoru Gojo",
+    "kazuya": "Kazuya Kinoshita",
+    "kazuya kinoshita": "Kazuya Kinoshita",
+    "kinoshita kazuya": "Kazuya Kinoshita",
     "makima": "Makima",
     "kratos": "Kratos",
     "master chief": "Master Chief",
@@ -202,9 +208,9 @@ ROUTE_HINTS = {
     "naruto": ["naruto.fandom.com"], "sasuke": ["naruto.fandom.com"], "madara": ["naruto.fandom.com"], "shibai": ["naruto.fandom.com"], "ibai": ["naruto.fandom.com"], "shabai": ["naruto.fandom.com"], "shi bai": ["naruto.fandom.com"], "otsutsuki": ["naruto.fandom.com"],
     "luffy": ["onepiece.fandom.com"], "zoro": ["onepiece.fandom.com"], "kaido": ["onepiece.fandom.com"],
     "ichigo": ["bleach.fandom.com"], "aizen": ["bleach.fandom.com"],
-    "gojo": ["jujutsu-kaisen.fandom.com"], "sukuna": ["jujutsu-kaisen.fandom.com"],
+    "gojo": ["jujutsu-kaisen.fandom.com"], "sukuna": ["jujutsu-kaisen.fandom.com"], "kazuya": ["kanojo-okarishimasu.fandom.com"], "kazuya kinoshita": ["kanojo-okarishimasu.fandom.com"],
     "dazai": ["vsbattles.fandom.com"], "osamu dazai": ["vsbattles.fandom.com"], "asura": ["souleater.fandom.com", "vsbattles.fandom.com"], "kishin asura": ["souleater.fandom.com", "vsbattles.fandom.com"], "asura soul eater": ["souleater.fandom.com", "vsbattles.fandom.com"],
-    "saitama": ["onepunchman.fandom.com"], "garou": ["onepunchman.fandom.com"],
+    "saitama": ["onepunchman.fandom.com", "vsbattles.fandom.com"], "mumen rider": ["onepunchman.fandom.com", "vsbattles.fandom.com"], "mumen": ["onepunchman.fandom.com", "vsbattles.fandom.com"], "garou": ["onepunchman.fandom.com"],
     "sonic": ["sonic.fandom.com"], "shadow": ["sonic.fandom.com"],
     "cloud": ["finalfantasy.fandom.com"], "sephiroth": ["finalfantasy.fandom.com"], "sora": ["kingdomhearts.fandom.com"], "joker": ["megamitensei.fandom.com"],
     "aether": ["genshin-impact.fandom.com"], "lumine": ["genshin-impact.fandom.com"], "dante": ["devilmaycry.fandom.com"], "vergil": ["devilmaycry.fandom.com"],
@@ -236,9 +242,11 @@ CANON_POLICIES = {
     "shadow": {"version": "Latest canon version", "source": "original published canon source", "medium": "source material", "reason": "prefer the original source when the adaptation is incomplete"},
     "gojo": {"version": "Peak canon Satoru Gojo", "source": "Jujutsu Kaisen manga", "medium": "manga", "reason": "the anime has not adapted the complete manga story"},
     "satoru gojo": {"version": "Peak canon Satoru Gojo", "source": "Jujutsu Kaisen manga", "medium": "manga", "reason": "the anime has not adapted the complete manga story"},
+    "kazuya kinoshita": {"version": "Current canon Kazuya Kinoshita", "source": "Rent-A-Girlfriend manga", "medium": "manga", "reason": "use his demonstrated human capabilities; do not treat missing combat stats as unknown superhuman potential"},
     "osamu dazai": {"version": "Strongest demonstrated canon Osamu Dazai", "source": "Bungo Stray Dogs canon source material", "medium": "manga/light novel source material", "reason": "use Dazai's demonstrated canon profile and keep No Longer Human's contact-based nullification conditions explicit"},
     "dazai": {"version": "Strongest demonstrated canon Osamu Dazai", "source": "Bungo Stray Dogs canon source material", "medium": "manga/light novel source material", "reason": "use Dazai's demonstrated canon profile and keep No Longer Human's contact-based nullification conditions explicit"},
     "saitama": {"version": "Strongest currently demonstrated canon Saitama", "source": "One-Punch Man manga", "medium": "manga", "reason": "compare demonstrated current canon feats rather than hypothetical limitless growth"},
+    "mumen rider": {"version": "Current canon Mumen Rider", "source": "One-Punch Man manga", "medium": "manga", "reason": "use the normal canon One-Punch Man character profile, not user/sandbox variants"},
     "xeno": {"version": "Peak Xeno Goku", "source": "Super Dragon Ball Heroes continuity", "medium": "Heroes game/manga", "reason": "Xeno Goku is a separate Heroes continuity and is not merged with mainline Goku"},
     "xeno goku": {"version": "Peak Xeno Goku", "source": "Super Dragon Ball Heroes continuity", "medium": "Heroes game/manga", "reason": "Xeno Goku is a separate Heroes continuity and is not merged with mainline Goku"},
     "sung jin woo": {"version": "Peak canon Sung Jin-Woo", "source": "Solo Leveling novel continuity", "medium": "novel", "reason": "the anime has not adapted his complete progression"},
@@ -692,6 +700,10 @@ def search_wiki(host: str, api_path: str, query: str) -> list[dict]:
 
 
 KNOWN_PAGE_TITLES = {
+    ("vsbattles.fandom.com", "saitama"): "Saitama",
+    ("onepunchman.fandom.com", "saitama"): "Saitama",
+    ("vsbattles.fandom.com", "mumen rider"): "Mumen Rider",
+    ("onepunchman.fandom.com", "mumen rider"): "Mumen Rider",
     ("vsbattles.fandom.com", "cid kagenou"): "Cid Kagenou",
     ("the-eminence-in-shadow.fandom.com", "cid kagenou"): "Cid Kagenou",
     ("vsbattles.fandom.com", "shibai otsutsuki"): "Shibai Ōtsutsuki",
@@ -712,6 +724,8 @@ KNOWN_PAGE_TITLES = {
 }
 
 TITLE_QUALIFIER_HINTS = {
+    "saitama": ("one punch man", "opm", "manga", "anime"),
+    "mumen rider": ("one punch man", "opm", "manga", "anime"),
     "rimuru tempest": ("light novel", "web novel", "tensura", "tensei", "slime", "anime", "manga"),
     "cid kagenou": ("light novel", "web novel", "eminence", "shadow", "anime", "manga"),
     "shibai otsutsuki": ("naruto", "boruto", "otsutsuki"),
@@ -732,6 +746,10 @@ def identity_title_ok(query: str, title: str) -> bool:
     if not re.search(r"\b(?:vs|versus)\b", qn) and re.search(r"\b(?:vs|versus)\b", tn):
         return False
     if any(x in tn for x in ("death battle", "fight history", "battle record", "matchup", "versus thread")):
+        return False
+    if "/" in title and re.search(r"/(?:user|sandbox|profile|zerotc|[a-z0-9_]{4,})", title, re.I):
+        return False
+    if re.search(r"\b(?:sandbox|user profile|fanon|oc)\b", tn):
         return False
     if qn == "son goku" and tn not in {"son goku", "goku"} and not tn.startswith("son goku "):
         return False
@@ -754,6 +772,10 @@ def title_score(query: str, title: str, snippet: str = "") -> float:
         return -10000
     if qn == "doctor doom" and tn == "victor von doom earth 616":
         return 500
+    if qn == "saitama" and tn == "saitama":
+        return 600
+    if qn == "mumen rider" and tn == "mumen rider":
+        return 600
     if qn == "doctor doom" and (tn == "doctor doom" or tn.startswith("doctor doom ")):
         return 490
     if qn == "thanos" and tn in {"thanos earth 616", "thanos marvel comics", "thanos"}:
@@ -1185,16 +1207,36 @@ def candidate_sources(query: str) -> tuple[list, list]:
     return first, second
 
 
+def infer_ordinary_human_baseline(query: str, summary: str, stats: dict) -> dict:
+    out = dict(stats or {})
+    combat_keys = ("tier", "attack_potency", "durability", "speed", "powers_abilities", "powers_and_abilities")
+    present = sum(1 for key in combat_keys if clean_text(str(out.get(key, ""))).lower() not in {"", "unknown", "n/a", "none", "at least"})
+    if present >= 2:
+        return out
+    blob = norm((summary or "") + " " + str(out.get("franchise", "")) + " " + str(out.get("media_type", "")))
+    ordinary_context = any(x in blob for x in ("college student", "university student", "high school student", "ordinary student", "romantic comedy", "romance", "slice of life"))
+    powered_context = any(x in blob for x in ("superhuman", "sorcerer", "magic", "demon", "god", "mutant", "superhero", "ability user", "psychic", "ninja", "shinobi", "vampire", "alien", "cyborg"))
+    if ordinary_context and not powered_context:
+        out.setdefault("tier", "10-B, ordinary human")
+        out.setdefault("attack_potency", "Ordinary human level")
+        out.setdefault("durability", "Ordinary human level")
+        out.setdefault("speed", "Average human movement and reactions")
+        out.setdefault("stamina", "Ordinary human stamina")
+        out.setdefault("range", "Standard melee range")
+        out.setdefault("powers_abilities", "No demonstrated supernatural combat abilities in the available canon identity/lore evidence")
+        out.setdefault("weaknesses", "Normal human physiology")
+    return out
+
 def research_character(query: str, mode: str = "all_fully_adapted") -> Character:
     query = resolve_character_name(query)
     mode = mode if mode in COMPARISON_MODES else "all_fully_adapted"
-    cached = load_cache("fullcanon-v19:" + mode + ":" + query)
+    cached = load_cache("fullcanon-v21:" + mode + ":" + query)
     if cached:
         return Character(**cached)
     if mode == "pre_reincarnation":
         pre = builtin_character(query, mode)
         if pre and norm(pre.title) in PRE_REINCARNATION_FALLBACKS:
-            save_cache("fullcanon-v19:" + mode + ":" + query, asdict(pre))
+            save_cache("fullcanon-v21:" + mode + ":" + query, asdict(pre))
             return pre
 
     found: list[SourcePage] = []
@@ -1230,12 +1272,12 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
             unique[p.url] = p
     found = sorted(unique.values(), key=lambda p: p.quality, reverse=True)
     if not found:
-        stale = load_cache_stale("fullcanon-v19:" + mode + ":" + query)
+        stale = load_cache_stale("fullcanon-v21:" + mode + ":" + query)
         if stale:
             return Character(**stale)
         canonical = resolve_character_name(query)
         if norm(canonical) != norm(query):
-            stale = load_cache_stale("fullcanon-v19:" + mode + ":" + canonical)
+            stale = load_cache_stale("fullcanon-v21:" + mode + ":" + canonical)
             if stale:
                 stale["query"] = query
                 return Character(**stale)
@@ -1269,12 +1311,42 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
 
     merged = merge_identity_metadata(merged, found)
     summary_page = next((p for p in found if p.kind == "lore" and len(p.summary) > 100), next((p for p in found if len(p.summary) > 80), primary))
+    merged = infer_ordinary_human_baseline(query, summary_page.summary, merged)
     image_page = next((p for p in found if p.image), primary)
     sources = [
         {"name": p.site_name, "host": p.host, "title": p.title, "url": p.url, "kind": p.kind}
         for p in found[:8]
     ]
     display_title = canonical_q if mode == "pre_reincarnation" and MODE_QUERY_OVERRIDES.get((norm(query), mode)) else primary.title
+    canonical_norm = norm(CHARACTER_ALIASES.get(norm(query), query))
+    if canonical_norm in {"satoru gojo", "kazuya kinoshita"}:
+        fallback = KNOWN_CHARACTER_FALLBACKS.get(canonical_norm)
+        if fallback:
+            for k, v in fallback.get("stats", {}).items():
+                current = clean_text(str(merged.get(k, "")))
+                weak = not current or current.lower().strip(" .,:;-/") in {"unknown", "at least", "n/a", "none"} or len(current) < 5
+                if weak or k in {"powers_abilities", "notable_attacks"}:
+                    if v:
+                        merged[k] = v if weak else clean_text(current + " / " + v)
+            if canonical_norm == "kazuya kinoshita":
+                display_title = "Kazuya Kinoshita"
+    if mode in {"all_fully_adapted", "current_canon", "peak_canon", "strongest_form"} and canonical_norm in {"saitama", "mumen rider"}:
+        fallback = KNOWN_CHARACTER_FALLBACKS.get(canonical_norm)
+        if fallback:
+            bad_title = canonical_norm == "mumen rider" and norm(primary.title) != "mumen rider"
+            malformed = tier_score(merged.get("tier")) is None
+            early_saitama = canonical_norm == "saitama" and (tier_score(merged.get("tier")) or -1) < (tier_score("4-A") or 0)
+            if bad_title or malformed or early_saitama:
+                for k, v in fallback.get("stats", {}).items():
+                    if v:
+                        merged[k] = v
+                display_title = fallback["title"]
+                existing = {(x.get("host"), x.get("title")) for x in sources}
+                for src in fallback.get("sources", []):
+                    if (src.get("host"), src.get("title")) not in existing:
+                        sources.insert(0, src)
+                if fallback.get("summary"):
+                    summary_page.summary = fallback["summary"]
     char = Character(
         query=query,
         title=display_title,
@@ -1285,7 +1357,7 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
         scraped_at=int(time.time()),
         canon=canon_policy_for(query, mode),
     )
-    save_cache("fullcanon-v19:" + mode + ":" + query, asdict(char))
+    save_cache("fullcanon-v21:" + mode + ":" + query, asdict(char))
     return char
 
 
@@ -1333,6 +1405,63 @@ PRE_REINCARNATION_FALLBACKS = {
 }
 
 KNOWN_CHARACTER_FALLBACKS = {
+    "kazuya kinoshita": {
+        "title": "Kazuya Kinoshita",
+        "summary": "Kazuya Kinoshita is the ordinary college-student protagonist of Rent-A-Girlfriend. He has no demonstrated supernatural combat system, superhuman transformation, or repeatable combat ability that would place him near powered battle-series characters.",
+        "stats": {
+            "tier": "10-B, ordinary human",
+            "attack_potency": "Ordinary human level",
+            "durability": "Ordinary human level",
+            "speed": "Average human movement and reactions",
+            "stamina": "Ordinary young adult human",
+            "range": "Standard melee range",
+            "intelligence": "Ordinary college-student intelligence with practical planning and social problem-solving",
+            "powers_abilities": "No demonstrated supernatural combat abilities",
+            "weaknesses": "Normal human physiology"
+        },
+        "sources": [
+            {"name": "Rent-A-Girlfriend Wiki", "host": "kanojo-okarishimasu.fandom.com", "title": "Kazuya Kinoshita", "url": "https://kanojo-okarishimasu.fandom.com/wiki/Kazuya_Kinoshita", "kind": "lore"},
+            {"name": "Wikipedia", "host": "en.wikipedia.org", "title": "Rent-A-Girlfriend", "url": "https://en.wikipedia.org/wiki/Rent-A-Girlfriend", "kind": "general"}
+        ]
+    },
+    "saitama": {
+        "title": "Saitama",
+        "summary": "Saitama is the protagonist of One-Punch Man. For current-canon comparisons, Versus uses his strongest demonstrated manga feats rather than early-training or childhood keys.",
+        "stats": {
+            "tier": "At least 4-A at current demonstrated manga peak for community scaling purposes",
+            "attack_potency": "Multi-Solar System level or higher at current demonstrated manga peak in community scaling profiles",
+            "durability": "Comparable to his current demonstrated attack-power scaling",
+            "speed": "Massively FTL+ reactions and combat speed at current demonstrated manga peak in community scaling profiles",
+            "stamina": "Extremely high",
+            "range": "Standard melee physically; vastly extended through shockwaves and high-end attacks",
+            "intelligence": "Simple fighting style but exceptional combat instincts and adaptation",
+            "powers_abilities": "Extreme physical statistics, accelerated growth during intense combat, shockwave generation and extraordinary resistance through raw durability",
+            "weaknesses": "Often holds back and rarely begins fights at full effort"
+        },
+        "sources": [
+            {"name": "One-Punch Man Wiki", "host": "onepunchman.fandom.com", "title": "Saitama", "url": "https://onepunchman.fandom.com/wiki/Saitama", "kind": "lore"},
+            {"name": "VS Battles Wiki", "host": "vsbattles.fandom.com", "title": "Saitama", "url": "https://vsbattles.fandom.com/wiki/Saitama", "kind": "scaling"}
+        ]
+    },
+    "mumen rider": {
+        "title": "Mumen Rider",
+        "summary": "Mumen Rider is the C-Class Rank 1 hero from One-Punch Man, known for courage and endurance rather than high-end destructive power.",
+        "stats": {
+            "tier": "9-B",
+            "attack_potency": "Wall level at most in ordinary direct-combat scaling",
+            "durability": "Wall level; exceptionally persistent but still a low-tier human hero by One-Punch Man standards",
+            "speed": "Superhuman movement and reactions",
+            "stamina": "Superhuman endurance and determination",
+            "range": "Standard melee; several meters with bicycle-based attacks",
+            "intelligence": "Average combat intelligence with strong hero instincts",
+            "powers_abilities": "Skilled bicycle use, high pain tolerance, strong determination and basic hand-to-hand combat",
+            "weaknesses": "Frequently challenges opponents far beyond his physical capabilities"
+        },
+        "sources": [
+            {"name": "One-Punch Man Wiki", "host": "onepunchman.fandom.com", "title": "Mumen Rider", "url": "https://onepunchman.fandom.com/wiki/Mumen_Rider", "kind": "lore"},
+            {"name": "VS Battles Wiki", "host": "vsbattles.fandom.com", "title": "Mumen Rider", "url": "https://vsbattles.fandom.com/wiki/Mumen_Rider", "kind": "scaling"}
+        ]
+    },
     "shibai otsutsuki": {
         "title": "Shibai Ōtsutsuki",
         "summary": "Shibai Ōtsutsuki is an Ōtsutsuki who repeatedly evolved through chakra fruits and eventually attained godhood, abandoning his physical body. His canon portrayal centers on Shinjutsu and the godhood-level Omnipotence attributed to an Ōtsutsuki of that state.",
@@ -1419,8 +1548,19 @@ KNOWN_CHARACTER_FALLBACKS = {
     },
     "satoru gojo": {
         "title": "Satoru Gojo",
-        "summary": "Satoru Gojo is a jujutsu sorcerer from Jujutsu Kaisen and a teacher at Tokyo Jujutsu High. He is known for the Limitless technique, the Six Eyes, Infinity, and Domain Expansion: Unlimited Void.",
-        "stats": {"powers_abilities": "Limitless, Infinity, Six Eyes, Reverse Cursed Technique, Hollow Purple, Domain Expansion: Unlimited Void", "intelligence": "Highly skilled and experienced jujutsu combatant"},
+        "summary": "Satoru Gojo is a special-grade jujutsu sorcerer from Jujutsu Kaisen. His combat kit centers on Limitless and the Six Eyes, including the passive spatial defense Infinity, Cursed Technique Lapse: Blue, Cursed Technique Reversal: Red, Hollow Technique: Purple, Reverse Cursed Technique, and Domain Expansion: Unlimited Void.",
+        "stats": {
+            "tier": "At least High 7-C with Cursed Technique Reversal: Red; substantially higher with Hollow Technique: Purple depending on the sourced profile",
+            "attack_potency": "Large Town level or higher with advanced Limitless techniques depending on the sourced profile",
+            "durability": "Superhuman durability reinforced by cursed energy, Reverse Cursed Technique healing, and Infinity preventing ordinary contact-based attacks from reaching him",
+            "speed": "Extremely high combat and reaction speed for the Jujutsu Kaisen setting; exact tier depends on the sourced profile",
+            "stamina": "Superhuman, with exceptional cursed-energy efficiency due to the Six Eyes",
+            "range": "Melee to hundreds of meters with Limitless and Domain Expansion depending on technique",
+            "intelligence": "Genius sorcerer with exceptional combat analysis, technique mastery, improvisation, and domain expertise",
+            "powers_abilities": "Limitless, Infinity, Six Eyes, Cursed Technique Lapse: Blue, Cursed Technique Reversal: Red, Hollow Technique: Purple, Reverse Cursed Technique, teleportation/spatial manipulation, barrier techniques, Domain Expansion: Unlimited Void",
+            "notable_attacks": "Infinity, Blue, Red, Hollow Purple, Unlimited Void",
+            "weaknesses": "Domain Expansion and extreme Reverse Cursed Technique use can create temporary technique burnout or resource pressure in specific circumstances"
+        },
         "sources": [{"name": "Jujutsu Kaisen Wiki", "host": "jujutsu-kaisen.fandom.com", "title": "Satoru Gojo", "url": "https://jujutsu-kaisen.fandom.com/wiki/Satoru_Gojo", "kind": "lore"}]
     },
     "thanos": {
@@ -1853,6 +1993,12 @@ def ability_terms(char: Character):
         "formless": ("metaphysical",),
         "omnipotence": ("reality warping", "reality manipulation", "creation", "metaphysical"),
         "shinjutsu": ("reality manipulation", "metaphysical"),
+        "infinity": ("barrier", "spatial manipulation", "defense"),
+        "limitless": ("spatial manipulation", "control"),
+        "six eyes": ("analysis", "perception"),
+        "unlimited void": ("domain expansion", "information manipulation", "control"),
+        "hollow purple": ("destruction", "offense"),
+        "reverse cursed technique": ("regeneration", "healing"),
     }
     for phrase, mapped in aliases.items():
         if phrase in text:
@@ -2262,7 +2408,15 @@ def compare_chars(a: Character, b: Character, mode: str = "all_fully_adapted"):
         confidence = min(confidence, 0.82)
     if interpretation_sensitive:
         confidence = min(confidence, 0.76)
-    confidence = min(0.95, max(0.35, confidence))
+    overwhelming = decisive_basis == "major raw scaling gap" and winner != "Inconclusive" and lethal_winner == "tie"
+    if overwhelming:
+        winner_side = "a" if winner == a.title else "b"
+        loser_side = "b" if winner_side == "a" else "a"
+        winner_major = set(reliable_wins[winner_side]) & {"Tier", "Attack Potency", "Durability"}
+        loser_bypass = set(reliable_wins[loser_side]) & {"Lethal hax / bypass", "Reality authority / Omnipotence"}
+        if len(winner_major) >= 1 and not loser_bypass and coverage >= 0.75:
+            confidence = max(confidence, 0.99)
+    confidence = min(0.99, max(0.35, confidence))
 
     return {
         "winner": winner,
