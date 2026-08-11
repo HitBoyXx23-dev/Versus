@@ -184,6 +184,8 @@ CHARACTER_ALIASES = {
     "shabai": "Shibai Ōtsutsuki",
     "shi bai": "Shibai Ōtsutsuki",
     "shibai": "Shibai Ōtsutsuki",
+    "ibai": "Shibai Ōtsutsuki",
+    "shibai otsutsuki": "Shibai Ōtsutsuki",
     "shibai otsutsuki": "Shibai Ōtsutsuki",
     "shibai ohtsutsuki": "Shibai Ōtsutsuki",
     "shibai Ōtsutsuki": "Shibai Ōtsutsuki",
@@ -197,7 +199,7 @@ ROUTE_HINTS = {
     "cid": ["the-eminence-in-shadow.fandom.com"], "cid kagenou": ["the-eminence-in-shadow.fandom.com"],
     "sung jin": ["solo-leveling.fandom.com"], "jin woo": ["solo-leveling.fandom.com"],
     "anos": ["maou-gakuin.fandom.com"], "yogiri": ["instant-death.fandom.com"], "giri": ["instant-death.fandom.com"], "akuto": ["vsbattles.fandom.com", "ichibanushiro.fandom.com"], "akuto sai": ["vsbattles.fandom.com", "ichibanushiro.fandom.com"], "akuta": ["vsbattles.fandom.com", "ichibanushiro.fandom.com"], "akuta sai": ["vsbattles.fandom.com", "ichibanushiro.fandom.com"],
-    "naruto": ["naruto.fandom.com"], "sasuke": ["naruto.fandom.com"], "madara": ["naruto.fandom.com"], "shibai": ["naruto.fandom.com"], "shabai": ["naruto.fandom.com"], "shi bai": ["naruto.fandom.com"], "otsutsuki": ["naruto.fandom.com"],
+    "naruto": ["naruto.fandom.com"], "sasuke": ["naruto.fandom.com"], "madara": ["naruto.fandom.com"], "shibai": ["naruto.fandom.com"], "ibai": ["naruto.fandom.com"], "shabai": ["naruto.fandom.com"], "shi bai": ["naruto.fandom.com"], "otsutsuki": ["naruto.fandom.com"],
     "luffy": ["onepiece.fandom.com"], "zoro": ["onepiece.fandom.com"], "kaido": ["onepiece.fandom.com"],
     "ichigo": ["bleach.fandom.com"], "aizen": ["bleach.fandom.com"],
     "gojo": ["jujutsu-kaisen.fandom.com"], "sukuna": ["jujutsu-kaisen.fandom.com"],
@@ -246,6 +248,7 @@ CANON_POLICIES = {
     "kishin asura": {"version": "Peak canon Kishin Asura", "source": "Soul Eater manga/source material", "medium": "manga", "reason": "use Asura the Kishin from Soul Eater and keep him separate from unrelated characters named Asura"},
     "akuto sai": {"version": "Strongest demonstrated canon Akuto Sai", "source": "Demon King Daimao source material", "medium": "novel/anime source material", "reason": "use the strongest demonstrated canon version without mixing non-canon composites"},
     "akuto": {"version": "Strongest demonstrated canon Akuto Sai", "source": "Demon King Daimao source material", "medium": "novel/anime source material", "reason": "use the strongest demonstrated canon version without mixing non-canon composites"},
+    "shibai otsutsuki": {"version": "Peak canon Shibai Ōtsutsuki", "source": "Boruto manga canon", "medium": "manga", "reason": "use Shibai after attaining godhood and the canon Shinjutsu attributed to that state"},
     "yogiri takatou": {"version": "Peak canon Yogiri Takatou", "source": "My Instant Death Ability light novel", "medium": "light novel", "reason": "the anime does not cover the complete source progression"},
     "yogiri": {"version": "Peak canon Yogiri Takatou", "source": "My Instant Death Ability light novel", "medium": "light novel", "reason": "the anime does not cover the complete source progression"},
     "giri": {"version": "Peak canon Yogiri Takatou", "source": "My Instant Death Ability light novel", "medium": "light novel", "reason": "the anime does not cover the complete source progression"},
@@ -1185,13 +1188,13 @@ def candidate_sources(query: str) -> tuple[list, list]:
 def research_character(query: str, mode: str = "all_fully_adapted") -> Character:
     query = resolve_character_name(query)
     mode = mode if mode in COMPARISON_MODES else "all_fully_adapted"
-    cached = load_cache("fullcanon-v18:" + mode + ":" + query)
+    cached = load_cache("fullcanon-v19:" + mode + ":" + query)
     if cached:
         return Character(**cached)
     if mode == "pre_reincarnation":
         pre = builtin_character(query, mode)
         if pre and norm(pre.title) in PRE_REINCARNATION_FALLBACKS:
-            save_cache("fullcanon-v18:" + mode + ":" + query, asdict(pre))
+            save_cache("fullcanon-v19:" + mode + ":" + query, asdict(pre))
             return pre
 
     found: list[SourcePage] = []
@@ -1227,12 +1230,12 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
             unique[p.url] = p
     found = sorted(unique.values(), key=lambda p: p.quality, reverse=True)
     if not found:
-        stale = load_cache_stale("fullcanon-v18:" + mode + ":" + query)
+        stale = load_cache_stale("fullcanon-v19:" + mode + ":" + query)
         if stale:
             return Character(**stale)
         canonical = resolve_character_name(query)
         if norm(canonical) != norm(query):
-            stale = load_cache_stale("fullcanon-v18:" + mode + ":" + canonical)
+            stale = load_cache_stale("fullcanon-v19:" + mode + ":" + canonical)
             if stale:
                 stale["query"] = query
                 return Character(**stale)
@@ -1282,7 +1285,7 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
         scraped_at=int(time.time()),
         canon=canon_policy_for(query, mode),
     )
-    save_cache("fullcanon-v18:" + mode + ":" + query, asdict(char))
+    save_cache("fullcanon-v19:" + mode + ":" + query, asdict(char))
     return char
 
 
@@ -1330,6 +1333,25 @@ PRE_REINCARNATION_FALLBACKS = {
 }
 
 KNOWN_CHARACTER_FALLBACKS = {
+    "shibai otsutsuki": {
+        "title": "Shibai Ōtsutsuki",
+        "summary": "Shibai Ōtsutsuki is an Ōtsutsuki who repeatedly evolved through chakra fruits and eventually attained godhood, abandoning his physical body. His canon portrayal centers on Shinjutsu and the godhood-level Omnipotence attributed to an Ōtsutsuki of that state.",
+        "stats": {
+            "tier": "4-B; up to Low 2-C with Omnipotence depending on the sourced profile key",
+            "attack_potency": "Solar System level physically by sourced scaling; potentially far higher through godhood-level Shinjutsu and Omnipotence depending on the profile key",
+            "durability": "Solar System level by sourced physical scaling; physical-body durability is less central after godhood/transcendence",
+            "stamina": "Superhuman to effectively irrelevant for godhood-level Shinjutsu depending on the state considered",
+            "range": "Standard melee physically; potentially universal/reality-scale with Omnipotence depending on the sourced interpretation",
+            "intelligence": "Extraordinary Genius with vast accumulated Ōtsutsuki knowledge and evolution",
+            "powers_abilities": "Shinjutsu, Omnipotence, reality manipulation, creation, weather manipulation, divine techniques, resistance, higher-order existence interaction",
+            "weaknesses": "Specific Shinjutsu may have activation or interaction conditions; do not automatically transfer every derivative cyborg ability to Shibai without source support"
+        },
+        "sources": [
+            {"name": "Naruto Official", "host": "naruto-official.com", "title": "Boruto Database: Omnipotence", "url": "https://naruto-official.com/en/news/01_1691", "kind": "lore"},
+            {"name": "Narutopedia", "host": "naruto.fandom.com", "title": "Shibai Ōtsutsuki", "url": "https://naruto.fandom.com/wiki/Shibai_%C5%8Ctsutsuki", "kind": "lore"},
+            {"name": "VS Battles Wiki", "host": "vsbattles.fandom.com", "title": "Shibai Ōtsutsuki", "url": "https://vsbattles.fandom.com/wiki/Shibai_%C5%8Ctsutsuki", "kind": "scaling"}
+        ]
+    },
     "kishin asura": {
         "title": "Kishin Asura",
         "summary": "Asura is the Kishin and a major antagonist of Soul Eater. He is associated with madness, fear, soul-based abilities and overwhelming supernatural power within the Soul Eater setting.",
@@ -1829,6 +1851,8 @@ def ability_terms(char: Character):
         "formless power": ("metaphysical", "reality warping", "law manipulation"),
         "computer gods": ("metaphysical", "law manipulation", "reality warping"),
         "formless": ("metaphysical",),
+        "omnipotence": ("reality warping", "reality manipulation", "creation", "metaphysical"),
+        "shinjutsu": ("reality manipulation", "metaphysical"),
     }
     for phrase, mapped in aliases.items():
         if phrase in text:
@@ -1843,6 +1867,8 @@ def ability_terms(char: Character):
         supplemental = ["analysis", "adaptation", "resistance", "regeneration", "immortality", "absorption", "spatial manipulation", "void manipulation", "information manipulation", "information existence", "barrier", "sealing", "destruction"]
     elif title == "akuto sai":
         supplemental = ["immortality", "regeneration"]
+    elif title == "shibai otsutsuki":
+        supplemental = ["reality warping", "reality manipulation", "creation", "metaphysical", "resistance"]
     elif title == "osamu dazai":
         supplemental = ["power nullification"]
     for item in supplemental:
@@ -1862,7 +1888,7 @@ def named_ability_terms(char: Character):
     known = [
         ("ciel", "Ciel"), ("azathoth", "Azathoth"), ("turn null", "Turn Null"), ("imaginary space", "Imaginary Space"),
         ("beelzebuth", "Beelzebuth"), ("formless power", "Formless Power"), ("computer gods", "Computer Gods"),
-        ("instant death", "Instant Death"), ("no longer human", "No Longer Human"), ("venu zdonoa", "Venuzdonoa"), ("venuzdonoa", "Venuzdonoa")
+        ("instant death", "Instant Death"), ("omnipotence", "Omnipotence"), ("shinjutsu", "Shinjutsu"), ("no longer human", "No Longer Human"), ("venu zdonoa", "Venuzdonoa"), ("venuzdonoa", "Venuzdonoa")
     ]
     for phrase, label in known:
         if phrase in text and label not in names:
@@ -1876,6 +1902,10 @@ def named_ability_terms(char: Character):
                 names.append(label)
     if title == "akuto sai":
         for label in ("Formless Power", "Computer Gods"):
+            if label not in names:
+                names.append(label)
+    if title == "shibai otsutsuki":
+        for label in ("Omnipotence", "Shinjutsu"):
             if label not in names:
                 names.append(label)
     if title == "osamu dazai" and "No Longer Human" not in names:
@@ -2106,6 +2136,25 @@ def compare_chars(a: Character, b: Character, mode: str = "all_fully_adapted"):
             aw = "b"
         axes.append({"name": "Notable abilities", "a": ", ".join(aa) or a.stats.get("powers_and_abilities") or a.stats.get("powers_abilities", "Unknown")[:650], "b": ", ".join(ab) or b.stats.get("powers_and_abilities") or b.stats.get("powers_abilities", "Unknown")[:650], "winner": aw, "reliable": False})
 
+        reality_authority_a = norm(a.title) == "shibai otsutsuki" and "Omnipotence" in named_ability_terms(a)
+        reality_authority_b = norm(b.title) == "shibai otsutsuki" and "Omnipotence" in named_ability_terms(b)
+        if reality_authority_a and not reality_authority_b:
+            ta, tb = tier_score(stat_value(a, "tier", mode)), tier_score(stat_value(b, "tier", mode))
+            resistance_b = set(ability_terms(b))
+            explicit_answer = bool({"reality warping", "reality manipulation", "law manipulation", "causality", "metaphysical"} & resistance_b) and "resistance" in resistance_b
+            if not explicit_answer and (ta is None or tb is None or ta >= tb):
+                score_a += 3.6
+                reliable_wins["a"].append("Reality authority / Omnipotence")
+                axes.append({"name": "Reality authority", "a": "Omnipotence / godhood-level Shinjutsu: will-to-reality and world-creation authority recognized", "b": "No explicit resistance to Shibai's Omnipotence-level reality authority recognized", "winner": "a", "reliable": True})
+        elif reality_authority_b and not reality_authority_a:
+            ta, tb = tier_score(stat_value(a, "tier", mode)), tier_score(stat_value(b, "tier", mode))
+            resistance_a = set(ability_terms(a))
+            explicit_answer = bool({"reality warping", "reality manipulation", "law manipulation", "causality", "metaphysical"} & resistance_a) and "resistance" in resistance_a
+            if not explicit_answer and (tb is None or ta is None or tb >= ta):
+                score_b += 3.6
+                reliable_wins["b"].append("Reality authority / Omnipotence")
+                axes.append({"name": "Reality authority", "a": "No explicit resistance to Shibai's Omnipotence-level reality authority recognized", "b": "Omnipotence / godhood-level Shinjutsu: will-to-reality and world-creation authority recognized", "winner": "b", "reliable": True})
+
         if lethal_a["score"] >= 4 and lethal_a["score"] > lethal_b["score"] and not lethal_hax_resistance(b):
             score_a += 4.6
             lethal_winner = "a"
@@ -2162,6 +2211,12 @@ def compare_chars(a: Character, b: Character, mode: str = "all_fully_adapted"):
     if lethal_winner in {"a", "b"}:
         decisive_side = lethal_winner
         decisive_basis = "unanswered lethal bypass"
+    elif "Reality authority / Omnipotence" in reliable_wins["a"]:
+        decisive_side = "a"
+        decisive_basis = "unanswered Omnipotence-level reality authority"
+    elif "Reality authority / Omnipotence" in reliable_wins["b"]:
+        decisive_side = "b"
+        decisive_basis = "unanswered Omnipotence-level reality authority"
     else:
         for axis in (tier_axis, ap_axis):
             if not axis or axis.get("winner") not in {"a", "b"}:
