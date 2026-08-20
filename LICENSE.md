@@ -1,6 +1,9 @@
 HITBOY LICENSE 1.0 — VARIANT 077
+
 Variant identifier: HBL-1.0-077
+
 Model: Network Copyleft
+
 Policy overlay: Official Fork Protection
 
 Copyright (c) 2026 HitBoyXx23
