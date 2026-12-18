@@ -29,6 +29,7 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 USER_AGENT = os.getenv("SCRAPER_USER_AGENT", "VersusResearch/3.0 (local public-wiki comparison tool)")
 TIMEOUT = int(os.getenv("HTTP_TIMEOUT", "12"))
+PROFILE_CACHE_VERSION = "fullcanon-v22"
 CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "21600"))
 MAX_WORKERS = int(os.getenv("MAX_WORKERS", "10"))
 
@@ -835,66 +836,125 @@ def get_page_image(host: str, api_path: str, title: str) -> str | None:
         return None
 
 
+STAT_LABELS = {alias: key for key, aliases in STAT_ALIASES.items() for alias in aliases}
+STAT_JUNK = {"", "unknown", "n/a", "na", "none", "not applicable", "not available",
+             "not specified", "unrated", "tbd", "at least", "at most", "likely", "possibly",
+             "varies", "higher", "lower", "up to"}
+STAT_NAV = "#toc, .toc, .toclimit, .mw-table-of-contents, .navbox, .navigation-not-searchable, nav, [role=navigation]"
+STAT_RATING = re.compile(
+    r"\b(?:level|joules?|tons? of tnt|class [a-z0-9]+|boundless|(?:extra|outer|hyper|multi|uni)versal)\b",
+    re.I,
+)
+
+
+def usable_stat(key: str, value: str) -> bool:
+    value = clean_text(str(value or ""))
+    if value.lower().strip(" .,:;!?–—-/|") in STAT_JUNK:
+        return False
+    # A stats label followed by a qualifier or an unknown isn't evidence.
+    # Don't let later examples in a citation/rationale turn that into a known stat.
+    head = re.split(r"\s*\(|\s*\|", value, maxsplit=1)[0].strip()
+    if head.lower().strip(" .,:;!?–—-/|") in STAT_JUNK:
+        # Some profiles use a first key of Unknown, with known later forms.
+        parts = value.split("|")
+        return len(parts) > 1 and any(usable_stat(key, part) for part in parts[1:])
+    if key == "tier":
+        return bool(re.search(r"(?<![\w-])(?:[0-9]{1,2}-[abc]|1-s|(?:tier\s+)?0)(?![\w.-])", head, re.I)
+                    or re.search(r"\b(?:human|boundless|(?:extra|outer|hyper|multi|uni)versal)\b", head, re.I))
+    if key in {"attack_potency", "durability", "striking_strength", "lifting_strength"}:
+        return bool(STAT_RATING.search(head)
+                    or re.match(r"^(?:(?:at (?:least|most)|possibly|likely)\s+)*(?:ordinary human|human striking power|superhuman|comparable to)\b", head, re.I)
+                    or re.search(r"\b[0-9]{1,2}-[abc]\b", head, re.I))
+    if key == "speed":
+        return (speed_score(head) is not None
+                or bool(re.search(r"\b(?:mach\s*[0-9]|[0-9][\d,.]*\s*(?:km/h|mph|m/s)|(?:human|light)[ -]+speed|human (?:movement|reactions))\b", head, re.I)))
+    return True
+
+
 def extract_stats(soup: BeautifulSoup) -> dict:
     stats: dict[str, str] = {}
 
-                                                            
-    for item in soup.select(".portable-infobox .pi-item.pi-data, .portable-infobox .pi-data"):
-        label_el = item.select_one(".pi-data-label")
-        value_el = item.select_one(".pi-data-value")
-        if not label_el or not value_el:
-            continue
-        label = clean_text(label_el.get_text(" ", strip=True)).lower().rstrip(":")
-        value = clean_text(value_el.get_text(" ", strip=True))
-        for key, aliases in STAT_ALIASES.items():
-            if label in aliases and value and key not in stats:
-                stats[key] = value[:7000]
+    def record(key, value):
+        value = clean_text(value)[:7000]
+        if key and key not in stats and usable_stat(key, value):
+            stats[key] = value
 
-                                                 
+    def text_of(node):
+        return node.get_text(" ", strip=True) if hasattr(node, "get_text") else str(node)
+
+    def label_key(label):
+        return STAT_LABELS.get(clean_text(label).lower())
+
+    def excluded(tag):
+        return id(tag) in navigation or any(id(p) in navigation for p in tag.parents)
+
+    navigation = {id(tag) for tag in soup.select(STAT_NAV)}
+
+    # Only extract values anchored to a field in the HTML, never adjacent
+    # lines from the flattened document (which includes contents and nav lists).
+    for item in soup.select(".portable-infobox .pi-data"):
+        label = item.select_one(".pi-data-label")
+        value = item.select_one(".pi-data-value")
+        if label and value and not excluded(item):
+            record(label_key(text_of(label)), text_of(value))
+    for row in soup.find_all("tr"):
+        cells = row.find_all(["th", "td"], recursive=False)
+        if len(cells) == 2 and cells[0].name == "th" and not excluded(row):
+            record(label_key(text_of(cells[0])), text_of(cells[1]))
+    for label in soup.find_all("dt"):
+        value = label.find_next_sibling()
+        if value and value.name == "dd" and not excluded(label):
+            record(label_key(text_of(label)), text_of(value))
+
+    # Fandom often marks up the values in bold too. Stop at the next
+    # actual field label, not the first bold value inside the current field.
     for bold in soup.find_all(["b", "strong"]):
-        label = clean_text(bold.get_text(" ", strip=True)).lower().rstrip(":")
-        key = next((k for k, aliases in STAT_ALIASES.items() if label in aliases), None)
-        if not key or key in stats:
+        label = text_of(bold)
+        key = label_key(label)
+        block = bold.parent
+        if not key or key in stats or excluded(bold):
             continue
+        if block.name not in {"p", "li", "td", "div", "[document]"}:
+            continue
+        next_text = str(bold.next_sibling) if isinstance(bold.next_sibling, str) else ""
+        # A bare emphasized word in a sentence is not a field label.
+        if not label.rstrip().endswith(":") and not next_text.lstrip().startswith(":"):
+            continue
+
         chunks = []
-        node = bold.next_sibling
-        while node and len(" ".join(chunks)) < 6000:
-            if getattr(node, "name", None) in ["b", "strong", "h1", "h2", "h3", "h4"]:
+        for node in bold.next_siblings:
+            name = getattr(node, "name", None)
+            if name in {"p", "div", "ul", "ol", "dl", "table", "h1", "h2", "h3", "h4", "h5", "h6"}:
                 break
-            txt = node.get_text(" ", strip=True) if hasattr(node, "get_text") else str(node)
-            txt = clean_text(txt)
-            if txt:
-                chunks.append(txt)
-            node = node.next_sibling
-        if chunks:
-            stats[key] = clean_text(" ".join(chunks))[:7000]
+            if name in {"b", "strong"} and label_key(text_of(node)):
+                nxt = node.next_sibling
+                if text_of(node).rstrip().endswith(":") or (isinstance(nxt, str) and nxt.lstrip().startswith(":")):
+                    break
+            chunks.append(text_of(node))
+        value = clean_text(" ".join(chunks))
+        if not value and block.name == "p":
+            # Some profile sections use a standalone label followed by one
+            # paragraph or a tabbed list of abilities. Stay in the same parent.
+            sibling = block.find_next_sibling()
+            if sibling and sibling.name in {"p", "div", "ul", "ol"} and not excluded(sibling):
+                first = sibling.find(["b", "strong"])
+                if not first or not label_key(text_of(first)):
+                    value = text_of(sibling)
+        record(key, value)
 
-                                                            
-    lines = [clean_text(x) for x in soup.get_text("\n", strip=True).splitlines()]
-    lines = [x for x in lines if x]
-    labels = [(k, a) for k, aliases in STAT_ALIASES.items() for a in aliases]
-    for i, line in enumerate(lines):
-        low = line.lower().rstrip(":")
-        for key, alias in labels:
-            if key in stats:
-                continue
-            if low == alias:
-                values = []
-                for nxt in lines[i+1:i+8]:
-                    nxtlow = nxt.lower().rstrip(":")
-                    if any(nxtlow == aa for _, aa in labels):
-                        break
-                    values.append(nxt)
-                    if len(" ".join(values)) > 1600:
-                        break
-                if values:
-                    stats[key] = clean_text(" ".join(values))[:7000]
-            elif low.startswith(alias + ":"):
-                val = clean_text(line[len(alias)+1:])
-                if val:
-                    stats[key] = val[:7000]
+    # Plain labeled lines can be genuine fields. Require a separator and keep
+    # each value in its own DOM block; a heading or link title alone is not data.
+    for block in soup.find_all(["p", "li"]):
+        if excluded(block) or block.find(["ul", "ol", "table", "div", "br"]):
+            continue
+        if any(label_key(text_of(tag)) for tag in block.find_all(["b", "strong"])):
+            continue
+        plain = text_of(block)
+        m = re.fullmatch(r"\s*([^:]{1,48})\s*:\s*(.+)", plain, re.S)
+        if m:
+            record(label_key(m.group(1)), m.group(2))
+
     return stats
-
 
 def parse_source_page(source, query: str, mode: str = "all_fully_adapted") -> SourcePage:
     site_name, host, path, priority, kind = source
@@ -1230,13 +1290,13 @@ def infer_ordinary_human_baseline(query: str, summary: str, stats: dict) -> dict
 def research_character(query: str, mode: str = "all_fully_adapted") -> Character:
     query = resolve_character_name(query)
     mode = mode if mode in COMPARISON_MODES else "all_fully_adapted"
-    cached = load_cache("fullcanon-v21:" + mode + ":" + query)
+    cached = load_cache(f"{PROFILE_CACHE_VERSION}:{mode}:{query}")
     if cached:
         return Character(**cached)
     if mode == "pre_reincarnation":
         pre = builtin_character(query, mode)
         if pre and norm(pre.title) in PRE_REINCARNATION_FALLBACKS:
-            save_cache("fullcanon-v21:" + mode + ":" + query, asdict(pre))
+            save_cache(f"{PROFILE_CACHE_VERSION}:{mode}:{query}", asdict(pre))
             return pre
 
     found: list[SourcePage] = []
@@ -1272,12 +1332,12 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
             unique[p.url] = p
     found = sorted(unique.values(), key=lambda p: p.quality, reverse=True)
     if not found:
-        stale = load_cache_stale("fullcanon-v21:" + mode + ":" + query)
+        stale = load_cache_stale(f"{PROFILE_CACHE_VERSION}:{mode}:{query}")
         if stale:
             return Character(**stale)
         canonical = resolve_character_name(query)
         if norm(canonical) != norm(query):
-            stale = load_cache_stale("fullcanon-v21:" + mode + ":" + canonical)
+            stale = load_cache_stale(f"{PROFILE_CACHE_VERSION}:{mode}:{canonical}")
             if stale:
                 stale["query"] = query
                 return Character(**stale)
@@ -1297,7 +1357,7 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
     ordered = sorted([p for p in found if identity_title_ok(canonical_q, p.title)], key=lambda p: (p.kind == "scaling", p.quality), reverse=True)
     for p in ordered:
         for k, v in p.stats.items():
-            if v and (k not in merged or len(merged[k]) < 12):
+            if k not in merged and usable_stat(k, v):
                 merged[k] = v
 
     fallback_profile = builtin_character(query, mode)
@@ -1357,7 +1417,7 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
         scraped_at=int(time.time()),
         canon=canon_policy_for(query, mode),
     )
-    save_cache("fullcanon-v21:" + mode + ":" + query, asdict(char))
+    save_cache(f"{PROFILE_CACHE_VERSION}:{mode}:{query}", asdict(char))
     return char
 
 
@@ -1853,7 +1913,7 @@ def speed_components(text: str | None):
     s = clean_text(text).lower()
     hits = []
     for i, label in enumerate(levels):
-        for m in re.finditer(re.escape(label), s):
+        for m in re.finditer(rf"(?<![\w-]){re.escape(label)}(?![\w-])", s):
             hits.append((m.start(), i, label))
     hits.sort()
     if not hits:
@@ -2180,6 +2240,8 @@ def raw_stat_text(text: str | None):
 
 def stat_value(char: Character, key: str, mode: str):
     value = char.stats.get(key)
+    if not usable_stat(key, value):
+        return None
     if mode_has(mode, "no_hax") and key in {"tier", "attack_potency", "durability", "speed"}:
         return raw_stat_text(value) or value
     return value
@@ -2591,7 +2653,7 @@ def data_completeness(char: Character, mode: str):
         if k == "powers_and_abilities":
             return char.stats.get(k, "") or char.stats.get("powers_abilities", "")
         return char.stats.get(k, "")
-    known = sum(1 for k in keys if clean_text(value_for(k)) and clean_text(value_for(k)).lower() not in {"unknown", "n/a", "none"})
+    known = sum(1 for k in keys if usable_stat(k, value_for(k)))
     return known, len(keys), round(known / max(1, len(keys)) * 100)
 
 
