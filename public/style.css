@@ -829,3 +829,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Keep focus indication on the composer shell, not the text field. */
 .composer textarea:focus,.composer textarea:focus-visible{outline:none;box-shadow:none}
 .composer:focus-within{border-color:#666}
+
+
+/* Evidence links for source disagreements */
+.source-disagreement{margin:12px 0;padding:12px;border:1px solid var(--border,#292929);border-radius:8px;background:var(--panel,#111)}
+.source-disagreement>strong{display:block;margin-bottom:5px}
+.source-disagreement>p{margin:4px 0 10px;color:var(--muted,#aaa);font-size:.9em}
+.source-disagreement-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
