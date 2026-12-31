@@ -855,3 +855,46 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mode-settings-search{border-radius:5px}
 .mode-settings-tab{border-radius:5px}
 .mode-settings-footer button{border-radius:5px}
+
+
+/* Fix the modern rules search field. The global input:focus-visible rule
+   must not draw a second bright rectangle inside the search container. */
+body:not(.legacy-ui) .mode-settings-search{
+  box-sizing:border-box;
+  min-width:0;
+  overflow:hidden;
+}
+body:not(.legacy-ui) .mode-settings-search:focus-within{
+  border-color:#666;
+  box-shadow:none;
+}
+body:not(.legacy-ui) .mode-settings-search input#settingsModeSearch{
+  display:block;
+  box-sizing:border-box;
+  flex:1 1 0%;
+  width:100%;
+  min-width:0;
+  height:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  outline:none!important;
+  box-shadow:none!important;
+  background:transparent;
+  color:#eee;
+  font:inherit;
+  line-height:normal;
+  appearance:none;
+  -webkit-appearance:none;
+}
+body:not(.legacy-ui) .mode-settings-search input#settingsModeSearch:focus,
+body:not(.legacy-ui) .mode-settings-search input#settingsModeSearch:focus-visible{
+  border:0;
+  outline:none!important;
+  box-shadow:none!important;
+}
+body:not(.legacy-ui) .mode-settings-search input#settingsModeSearch::placeholder{
+  color:#777;
+  opacity:1;
+}
