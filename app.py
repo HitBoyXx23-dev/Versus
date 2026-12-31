@@ -33,7 +33,7 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 USER_AGENT = os.getenv("SCRAPER_USER_AGENT", "VersusResearch/3.0 (local public-wiki comparison tool)")
 TIMEOUT = int(os.getenv("HTTP_TIMEOUT", "12"))
-PROFILE_CACHE_VERSION = "fullcanon-v22"
+PROFILE_CACHE_VERSION = "fullcanon-v23"
 CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "21600"))
 MAX_WORKERS = int(os.getenv("MAX_WORKERS", "10"))
 
@@ -1498,6 +1498,26 @@ def parse_custom_source(source,query,mode):
         raise LookupError("No usable structured stats or description found.")
     return SourcePage(source["name"]+" (custom)",host,title,page_url,summary[:3000],stats,None,source["priority"]+min(35,len(stats)*3.5)+40,source["kind"])
 
+def source_disagreement_warnings(pages):
+    warnings = []
+    for key, scorer in (("tier", tier_score), ("speed", speed_score)):
+        claims = {}
+        for page in pages:
+            value = page.stats.get(key)
+            if not value or not usable_stat(key, value):
+                continue
+            score = scorer(value)
+            if score is not None:
+                claims.setdefault(page.host, (score, page.site_name, clean_text(value)[:180]))
+        if len(claims) < 2:
+            continue
+        low = min(claims.values(), key=lambda item: item[0])
+        high = max(claims.values(), key=lambda item: item[0])
+        if high[0] != low[0]:
+            warnings.append(f"Source disagreement ({key}): {low[1]} reports {low[2]}; {high[1]} reports {high[2]}. Different forms, continuities or scaling interpretations may explain this.")
+    return warnings
+
+
 def research_character(query: str, mode: str = "all_fully_adapted", custom_sources=None) -> Character:
     query = resolve_character_name(query)
     mode = mode if mode in COMPARISON_MODES else "all_fully_adapted"
@@ -1578,6 +1598,7 @@ def research_character(query: str, mode: str = "all_fully_adapted", custom_sourc
     merged = {}
                                                                                       
     ordered = sorted([p for p in found if identity_title_ok(canonical_q, p.title)], key=lambda p: (p.kind == "scaling", p.quality), reverse=True)
+    custom_warnings.extend(source_disagreement_warnings(ordered))
     for p in ordered:
         for k, v in p.stats.items():
             if k not in merged and usable_stat(k, v):
