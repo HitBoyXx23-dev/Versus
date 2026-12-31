@@ -764,3 +764,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Brief, monochrome indication of a located message. */
 .msg.search-target>.bubble{outline:2px solid #777!important;outline-offset:5px}
 .msg.search-target{scroll-margin-block:20px}
+
+/* Sticky search navigation inside the conversation. */
+.match-navigator{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:0 0 14px;padding:5px 8px;background:#171717;border:1px solid #383838;border-radius:9px;color:#ddd;font-size:12px}
+.match-navigator span{margin-right:auto}
+.match-navigator button{width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:#ddd;font-size:18px;cursor:pointer}
+.match-navigator button:disabled{opacity:.35;cursor:default}
+.match-navigator button:focus-visible{outline:2px solid #aaa}
+@media(hover:hover) and (pointer:fine){.match-navigator button:not(:disabled):hover{background:#303030}}
+@media(max-width:760px){.match-navigator button{width:44px;height:44px}}
