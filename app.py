@@ -1481,7 +1481,17 @@ def parse_custom_source(source,query,mode):
         if norm(parsed_page.get("title","")) != norm(title):
             raise LookupError("Wiki response title does not match the selected character.")
         html=parsed_page.get("text",{}).get("*","")
-        page_url=url+"?"+urlencode({"title":title,"action":"view"})
+        page_url=url+"?"+urlencode({"action":"parse","page":title})
+        try:
+            info=json.loads(custom_get(url,{"action":"query","prop":"info","inprop":"url","titles":title,"format":"json"}))
+            for page in info.get("query",{}).get("pages",{}).values():
+                if norm(page.get("title",""))==norm(title) and page.get("fullurl"):
+                    candidate=validate_custom_source_url(page["fullurl"])
+                    if urlparse(candidate).hostname==urlparse(url).hostname:
+                        page_url=candidate
+                        break
+        except Exception:
+            pass
     else:
         html=custom_get(url); title=query; page_url=url
     soup=BeautifulSoup(html,"html.parser")
