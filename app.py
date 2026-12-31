@@ -3123,6 +3123,63 @@ def sources():
     return jsonify({"sources": [{"name":s[0],"host":s[1],"kind":s[4]} for s in WIKI_SOURCES] + [{"name":ACDB_SOURCE[0],"host":ACDB_SOURCE[1],"kind":ACDB_SOURCE[4]}] + [{"name":"AniList","host":"graphql.anilist.co","kind":"identity"},{"name":"MyAnimeList via Jikan","host":"api.jikan.moe","kind":"identity"},{"name":"Wikidata","host":"www.wikidata.org","kind":"identity"},{"name":"PokéAPI","host":"pokeapi.co","kind":"identity"},{"name":"SWAPI","host":"swapi.dev","kind":"identity"},{"name":"Rick and Morty API","host":"rickandmortyapi.com","kind":"identity"}]})
 
 
+def validate_custom_source_url(value):
+    """Validate syntax only; never fetch or resolve user-controlled hosts here."""
+    if not isinstance(value, str) or not 1 <= len(value) <= 2048:
+        raise ValueError("Enter a valid HTTPS URL.")
+    if any(ord(ch) <= 32 or ord(ch) >= 127 for ch in value) or "\\" in value:
+        raise ValueError("URL contains unsupported characters.")
+    try:
+        parsed = urlparse(value)
+        host = parsed.hostname or ""
+        port = parsed.port
+    except ValueError:
+        raise ValueError("Invalid URL.") from None
+    if parsed.scheme != "https" or parsed.username is not None or parsed.password is not None or port not in (None, 443):
+        raise ValueError("Only HTTPS URLs without credentials or custom ports are supported.")
+    host = host.lower().rstrip(".")
+    # Reject all IP literals, numeric aliases, single-label and reserved names.
+    labels = host.split(".")
+    if len(host) > 253 or len(labels) < 2 or not re.fullmatch(r"[a-z]{2,63}", labels[-1]):
+        raise ValueError("Use a public DNS hostname.")
+    if any(not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in labels):
+        raise ValueError("Invalid hostname.")
+    if labels[-1] in {"local", "localhost", "internal", "lan", "home", "test", "invalid", "example", "onion", "arpa"} or "localhost" in labels:
+        raise ValueError("Private or reserved hostnames are not supported.")
+    return parsed._replace(netloc=host, fragment="").geturl()
+
+
+@app.post("/api/sources/validate")
+def api_validate_custom_sources():
+    # Stateless: the browser owns the source list; no shared server-side storage.
+    if request.content_length is None or request.content_length > 131072:
+        return jsonify({"error": "Source list is too large or missing."}), 413
+    body = request.get_json(silent=True)
+    items = body.get("sources") if isinstance(body, dict) else None
+    if not isinstance(items, list) or len(items) > 50:
+        return jsonify({"error": "Provide a list of up to 50 sources."}), 400
+    validated = []
+    seen = set()
+    for index, item in enumerate(items):
+        try:
+            if not isinstance(item, dict):
+                raise ValueError("Invalid source.")
+            name = item.get("name")
+            enabled = item.get("enabled", True)
+            if not isinstance(name, str) or not 1 <= len(name.strip()) <= 80 or any(ord(ch) < 32 for ch in name):
+                raise ValueError("Enter a source name of 1 to 80 characters.")
+            if not isinstance(enabled, bool):
+                raise ValueError("Enabled must be a boolean.")
+            url = validate_custom_source_url(item.get("url"))
+            if url in seen:
+                raise ValueError("Duplicate source URL.")
+            seen.add(url)
+            validated.append({"name": name.strip(), "url": url, "enabled": enabled})
+        except ValueError as exc:
+            return jsonify({"error": str(exc), "index": index}), 400
+    return jsonify({"sources": validated, "validation": "syntax_only", "research_enabled": False})
+
+
 @app.post("/api/disambiguate")
 def api_disambiguate():
     body = request.get_json(force=True) or {}
