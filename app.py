@@ -2734,12 +2734,21 @@ def compare_chars(a: Character, b: Character, mode: str = "all_fully_adapted"):
         loser_bypass = set(reliable_wins[loser_side]) & {"Lethal hax / bypass", "Reality authority / Omnipotence"}
         if len(winner_major) >= 1 and not loser_bypass and coverage >= 0.75:
             confidence = max(confidence, 0.99)
-    confidence = min(0.99, max(0.35, confidence))
+    disagreement_axes = [
+        {"character": char.title, "field": field}
+        for char in (a, b)
+        for field in ("tier", "speed")
+        if any(w.startswith(f"Source disagreement ({field}):") for w in (char.source_warnings or []))
+    ]
+    disagreement_penalty = min(0.24, sum(0.10 if item["field"] == "tier" else 0.06 for item in disagreement_axes))
+    confidence = min(0.99, max(0.35, confidence - disagreement_penalty))
 
     return {
         "winner": winner,
         "score": {"a": round(score_a, 2), "b": round(score_b, 2)},
         "confidence": round(confidence, 2),
+        "source_disagreements": disagreement_axes,
+        "disagreement_penalty": round(disagreement_penalty, 2),
         "axes": axes,
         "abilities": {"a": aa, "b": ab},
         "reliable_wins": reliable_wins,
@@ -3103,6 +3112,11 @@ def local_answer(a: Character, b: Character, cmp: dict, question: str, mode: str
             lines.append(f"- {tier_gap_text(a, b, mode)}")
             lines.append(f"- {speed_gap_text(a, b, mode)}")
             lines.append("")
+
+    if cmp.get("source_disagreements"):
+        disputed = ", ".join(f"{item['character']} ({item['field']})" for item in cmp["source_disagreements"])
+        reduction = round(cmp.get("disagreement_penalty", 0) * 100)
+        lines += [f"**Source disagreement:** {disputed}. Evidence confidence is {confidence_pct}% after a disagreement adjustment of up to {reduction} percentage points. The verdict is provisional; conflicting forms or interpretations may explain the differences.", ""]
 
     if cmp.get("theories"):
         if verdict_winner == "Inconclusive":
