@@ -269,8 +269,7 @@ composer.addEventListener('dragleave',()=>composer.classList.remove('image-drag'
 composer.addEventListener('drop',e=>{composer.classList.remove('image-drag');const file=[...e.dataTransfer.files].find(x=>String(x.type||'').startsWith('image/'));if(file){e.preventDefault();identifyImageFile(file)}});
 document.addEventListener('paste',e=>{const file=[...(e.clipboardData?.files||[])].find(x=>String(x.type||'').startsWith('image/'));if(file&&!imageModal.classList.contains('open')){e.preventDefault();identifyImageFile(file)}});
 
-async function loadNetworkInfo(){const lan=document.querySelector('#networkLanUrl');const local=document.querySelector('#networkLocalUrl');const copy=document.querySelector('#copyNetworkUrl');if(!lan||!local||!copy)return;try{const r=await fetch('/api/network');if(!r.ok)throw new Error('network');const d=await r.json();const target=d.public||d.lan||'';lan.textContent=target||'Unavailable';local.textContent=d.local||'http://127.0.0.1:5001';copy.disabled=!target;copy.onclick=async()=>{try{await navigator.clipboard.writeText(target);const old=copy.textContent;copy.textContent='Copied';setTimeout(()=>copy.textContent=old,1200)}catch{const range=document.createRange();range.selectNodeContents(lan);const sel=getSelection();sel.removeAllRanges();sel.addRange(range)}}}catch{lan.textContent='Could not detect LAN address';copy.disabled=true}}
-loadNetworkInfo();
+
 
 const CUSTOM_SOURCE_KEY='versus-custom-sources-v1';
 let editingSourceIndex=-1;
