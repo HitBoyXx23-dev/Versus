@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import io
+import http.client
+import ipaddress
+import ssl
 import json
 import os
 import re
@@ -11,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from difflib import get_close_matches
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlparse, urljoin
 
 import requests
 from bs4 import BeautifulSoup
@@ -3147,6 +3150,89 @@ def validate_custom_source_url(value):
     if labels[-1] in {"local", "localhost", "internal", "lan", "home", "test", "invalid", "example", "onion", "arpa"} or "localhost" in labels:
         raise ValueError("Private or reserved hostnames are not supported.")
     return parsed._replace(netloc=host, fragment="").geturl()
+
+
+class PinnedSourceConnection(http.client.HTTPSConnection):
+    """Connect to the checked IP while verifying TLS for the original hostname."""
+    def __init__(self, host, address):
+        super().__init__(host, port=443, timeout=5, context=ssl.create_default_context())
+        self.address = address
+
+    def connect(self):
+        raw = socket.create_connection((self.address, 443), timeout=self.timeout)
+        try:
+            self.sock = self._context.wrap_socket(raw, server_hostname=self.host)
+        except BaseException:
+            raw.close()
+            raise
+
+
+def fetch_custom_source(url):
+    """Fetch bounded public HTTPS text, without proxies, cookies or credentials.
+
+    Intended for internal research integration; not exposed as a public proxy.
+    """
+    deadline = time.monotonic() + 15
+    for hop in range(4):
+        url = validate_custom_source_url(url)
+        parsed = urlparse(url)
+        host = parsed.hostname
+        records = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        addresses = sorted({record[4][0] for record in records})
+        if not addresses:
+            raise ValueError("Source hostname has no addresses.")
+        for address in addresses:
+            ip = ipaddress.ip_address(address)
+            if not ip.is_global or ip.is_multicast or ip.is_reserved or ip.is_loopback or ip.is_link_local or ip.is_unspecified or getattr(ip, "ipv4_mapped", None) is not None or getattr(ip, "sixtofour", None) is not None or getattr(ip, "teredo", None) is not None or (ip.version == 6 and ip not in ipaddress.ip_network("2000::/3")):
+                raise ValueError("Source resolves to a prohibited network address.")
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Source request timed out.")
+        connection = PinnedSourceConnection(host, addresses[0])
+        connection.timeout = min(5, max(0.1, deadline - time.monotonic()))
+        try:
+            target = parsed.path or "/"
+            if parsed.params:
+                target += ";" + parsed.params
+            if parsed.query:
+                target += "?" + parsed.query
+            connection.request("GET", target, headers={"Host": host, "User-Agent": USER_AGENT, "Accept": "text/html,text/plain,application/json", "Accept-Encoding": "identity", "Connection": "close"})
+            response = connection.getresponse()
+            if response.status in (301, 302, 303, 307, 308):
+                location = response.getheader("Location")
+                if not location or hop == 3:
+                    raise ValueError("Invalid or excessive source redirects.")
+                url = urljoin(url, location)
+                continue
+            if response.status != 200:
+                raise ValueError("Source returned an unsuccessful HTTP status.")
+            content_type = response.getheader("Content-Type", "").split(";")[0].strip().lower()
+            if content_type not in {"text/html", "text/plain", "application/json", "application/xhtml+xml"}:
+                raise ValueError("Unsupported source content type.")
+            if response.getheader("Content-Encoding", "identity").lower() != "identity":
+                raise ValueError("Compressed source responses are not supported.")
+            limit = 1024 * 1024
+            length = response.getheader("Content-Length")
+            if length is not None and (not length.isdecimal() or int(length) > limit):
+                raise ValueError("Source response exceeds size limit.")
+            chunks = []
+            size = 0
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("Source request timed out.")
+                if connection.sock is not None:
+                    connection.sock.settimeout(min(5, remaining))
+                chunk = response.read1(min(65536, limit + 1 - size))
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > limit:
+                    raise ValueError("Source response exceeds size limit.")
+                chunks.append(chunk)
+            return {"url": url, "content_type": content_type, "text": b"".join(chunks).decode("utf-8", errors="replace")}
+        finally:
+            connection.close()
+    raise ValueError("Too many source redirects.")
 
 
 @app.post("/api/sources/validate")
