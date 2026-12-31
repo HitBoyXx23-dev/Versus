@@ -733,3 +733,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .message-action-status{font-size:12px;color:#aaa}
 @media(hover:hover) and (pointer:fine){.message-copy:hover{background:#242424;color:#fff}}
 @media(max-width:760px){.message-copy{width:44px;height:44px}.message-actions{min-height:44px}}
+
+/* Flat, responsive ChatGPT-inspired composer. */
+.composer-wrap{background:var(--bg);border-top:0}
+.composer{box-sizing:border-box;width:100%;background:#202020;border:1px solid #383838;border-radius:24px;padding:12px 12px 10px 16px;box-shadow:none}
+.composer:focus-within{border-color:#555;box-shadow:none}
+.composer textarea{box-sizing:border-box;min-height:34px;padding:4px 4px 10px;font-size:16px;line-height:1.5;scrollbar-width:thin}
+.composer textarea::placeholder{color:#aaa}
+.composer-bottom{gap:8px;min-height:36px}
+.image-upload-button,.send{width:36px;height:36px;min-width:36px;flex:0 0 36px}
+.image-upload-button{background:transparent;border-color:#555;color:#eee}
+.send{background:#eee;color:#111}
+.send:disabled{background:#383838;color:#999;cursor:default}
+.composer.image-drag{border-color:#aaa;background:#292929;box-shadow:none}
+.accuracy-hint{color:#999;font-size:11px;line-height:1.45;margin-top:7px;max-height:none}
+@media(hover:hover) and (pointer:fine){.send:not(:disabled):hover{background:#ccc}.image-upload-button:hover{background:#303030;border-color:#777}}
+@media(max-width:760px){
+ .composer{border-radius:20px;padding:10px 10px 8px 12px}
+ .composer textarea{font-size:16px;max-height:32vh}
+ .composer-bottom{min-height:44px}
+ .image-upload-button,.send{width:44px;height:44px;min-width:44px;flex-basis:44px}
+ .accuracy-hint{font-size:10px;padding-inline:4px}
+}
