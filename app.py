@@ -1481,7 +1481,7 @@ def parse_custom_source(source,query,mode):
         if norm(parsed_page.get("title","")) != norm(title):
             raise LookupError("Wiki response title does not match the selected character.")
         html=parsed_page.get("text",{}).get("*","")
-        page_url=url+"?"+urlencode({"action":"parse","page":title})
+        page_url=url+"?"+urlencode({"title":title,"action":"view"})
     else:
         html=custom_get(url); title=query; page_url=url
     soup=BeautifulSoup(html,"html.parser")
@@ -1618,7 +1618,7 @@ def research_character(query: str, mode: str = "all_fully_adapted", custom_sourc
     merged = infer_ordinary_human_baseline(query, summary_page.summary, merged)
     image_page = next((p for p in found if p.image), primary)
     sources = [
-        {"name": p.site_name, "host": p.host, "title": p.title, "url": p.url, "kind": p.kind}
+        {"name": p.site_name, "host": p.host, "title": p.title, "url": p.url, "kind": p.kind, "custom": p.site_name.endswith(" (custom)"), "stat_fields": sorted(k for k, v in p.stats.items() if usable_stat(k, v))}
         for p in sorted(found,key=lambda p:p.site_name.endswith(" (custom)"),reverse=True)[:8]
     ]
     display_title = canonical_q if mode == "pre_reincarnation" and MODE_QUERY_OVERRIDES.get((norm(query), mode)) else primary.title
