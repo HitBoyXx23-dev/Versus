@@ -33,7 +33,7 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 USER_AGENT = os.getenv("SCRAPER_USER_AGENT", "VersusResearch/3.0 (local public-wiki comparison tool)")
 TIMEOUT = int(os.getenv("HTTP_TIMEOUT", "12"))
-PROFILE_CACHE_VERSION = "fullcanon-v23"
+PROFILE_CACHE_VERSION = "fullcanon-v24"
 CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "21600"))
 MAX_WORKERS = int(os.getenv("MAX_WORKERS", "10"))
 
@@ -2167,10 +2167,16 @@ def speed_components(text: str | None):
         return {"movement": None, "reaction": None, "overall": None, "mixed": False}
     levels = ["immobile", "below average human", "average human", "athletic human", "peak human", "superhuman", "subsonic", "transonic", "supersonic", "hypersonic", "massively hypersonic", "relativistic", "lightspeed", "speed of light", "faster than light", "ftl", "massively ftl", "infinite", "immeasurable", "irrelevant"]
     s = clean_text(text).lower()
+    aliases = {"speed of light": "lightspeed", "ftl": "faster than light"}
     hits = []
-    for i, label in enumerate(levels):
+    occupied = []
+    for label in sorted(levels, key=len, reverse=True):
+        score = levels.index(aliases.get(label, label))
         for m in re.finditer(rf"(?<![\w-]){re.escape(label)}(?![\w-])", s):
-            hits.append((m.start(), i, label))
+            if any(m.start() < end and m.end() > start for start, end in occupied):
+                continue
+            occupied.append((m.start(), m.end()))
+            hits.append((m.start(), score, label))
     hits.sort()
     if not hits:
         return {"movement": None, "reaction": None, "overall": None, "mixed": False}
@@ -2178,8 +2184,9 @@ def speed_components(text: str | None):
     reaction_hits = []
     movement_hits = []
     for pos, score, label in hits:
-        window = s[max(0, pos - 55):min(len(s), pos + len(label) + 55)]
-        if any(word in window for word in reaction_words):
+        left = re.split(r"[;|,.]", s[:pos])[-1][-55:]
+        right = re.split(r"[;|,.]", s[pos + len(label):])[0][:55]
+        if any(word in left + " " + right for word in reaction_words):
             reaction_hits.append(score)
         else:
             movement_hits.append(score)
