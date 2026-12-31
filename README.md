@@ -107,3 +107,5 @@ Open Sources or Settings > Custom research sources. Save up to 50 public HTTPS c
 Try "Why did they win?", "Who is faster?", "How could the loser win?", "Show sources", "Summarize", or "What if speed was equal?". Supported questions use the current matchup context, with hypothetical rules applied temporarily. No AI model is called. Unknown questions may need rephrasing.
 
 Settings > Typewriter response animation reveals new assistant replies progressively, with Slow, Normal, and Fast speeds. It is enabled by default; saved chat history loads instantly. Settings > Use em dashes controls assistant reply punctuation, including historical replies. It is disabled by default. Original saved messages and user text are preserved.
+
+Settings > Typewriter output progressively reveals new assistant replies character by character. It is enabled by default and can be switched off at any time. Previously saved messages are not replayed.
