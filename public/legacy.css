@@ -533,3 +533,78 @@ img,svg,video,canvas{max-width:100%}
 @media(max-width:760px){.match-navigator button{width:44px;height:44px}}
 
 .composer textarea:focus,.composer textarea:focus-visible{outline:none;box-shadow:none}
+
+
+/* Classic UI responsive/sidebar repair.
+   Keep the drawer at a real, bounded width on phones and prevent the
+   mobile menu button from inheriting browser-native square button styling. */
+@media(max-width:760px){
+  html,body{width:100%;min-width:0;overflow:hidden}
+  .app{display:flex;width:100%;min-width:0;overflow:hidden}
+  .sidebar{
+    box-sizing:border-box;
+    width:min(86vw,310px);
+    min-width:min(86vw,310px);
+    max-width:310px;
+    flex:0 0 min(86vw,310px);
+    left:calc(-1 * min(86vw,310px));
+    top:0;
+    bottom:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    background:#090909;
+    z-index:120;
+  }
+  .sidebar.open{left:0}
+  .side-brand{
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    height:48px;
+    min-height:48px;
+    flex:0 0 48px;
+    gap:9px;
+    padding:0 10px;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  .side-brand-logo{
+    display:block;
+    width:27px;
+    height:27px;
+    min-width:27px;
+    max-width:27px;
+    flex:0 0 27px;
+    object-fit:contain;
+  }
+  .side-brand .brand-word{display:block;min-width:0;white-space:nowrap}
+  .main{width:100%;min-width:0;flex:1 1 0}
+  .topbar{box-sizing:border-box;width:100%;min-width:0;gap:6px}
+  .mobile-menu{
+    appearance:none;
+    -webkit-appearance:none;
+    display:grid;
+    place-items:center;
+    box-sizing:border-box;
+    width:40px;
+    min-width:40px;
+    height:40px;
+    flex:0 0 40px;
+    margin:0;
+    padding:0;
+    border:0;
+    border-radius:6px;
+    background:transparent!important;
+    color:#eee;
+    font:inherit;
+    font-size:21px;
+    line-height:1;
+    box-shadow:none;
+  }
+  .mobile-menu:hover,.mobile-menu:focus{background:#151515!important}
+  .app-title{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(max-width:390px){
+  .sidebar{width:min(86vw,280px);min-width:min(86vw,280px);flex-basis:min(86vw,280px);left:calc(-1 * min(86vw,280px))}
+  .sidebar.open{left:0}
+}
