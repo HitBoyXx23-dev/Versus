@@ -652,3 +652,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .history .history-open{height:44px;font-size:14px}
  .history .history-delete{width:44px;height:44px;flex-basis:44px;opacity:1}
 }
+
+/* Consistent monochrome menus and dialogs; retain existing positioning. */
+.smart-select-menu,.mode-menu{background:#171717;border-color:#383838;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.smart-select-menu{padding:5px;overscroll-behavior:contain}
+.smart-option,.mode-option{border-radius:7px;min-height:40px;box-sizing:border-box}
+.smart-option{font-size:14px;color:#e0e0e0}
+.smart-option.selected,.mode-option.selected{background:#303030;border-color:transparent;color:#fff}
+.mode-option-copy b{font-size:14px;line-height:1.4}
+.mode-option-copy small{font-size:12px;color:#aaa;line-height:1.45}
+.mode-menu-top{padding:14px 14px 10px}
+.modal{background:#171717;border-color:#383838;box-shadow:0 12px 48px rgba(0,0,0,.5);box-sizing:border-box;overscroll-behavior:contain}
+.modal-head,.mode-settings-modal .modal-head{background:#171717;gap:12px}
+.modal-head button{width:36px;height:36px;flex:0 0 36px;border-radius:8px;display:grid;place-items:center;line-height:1;padding:0}
+.modal p,.mode-settings-modal .modal-head p,.image-id-modal .modal-head p{color:#aaa}
+@media(hover:hover) and (pointer:fine){
+ .smart-option:hover,.mode-option:hover,.modal-head button:hover{background:#292929;color:#fff}
+}
+.smart-option:focus-visible,.mode-option:focus-visible{outline-offset:-2px}
+@media(max-width:760px){
+ .smart-option,.mode-option{min-height:46px}
+ .modal-head button{width:44px;height:44px;flex-basis:44px}
+ .modal{border-radius:16px 16px 0 0}
+}
