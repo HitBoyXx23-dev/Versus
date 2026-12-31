@@ -1442,7 +1442,7 @@ def sanitize_custom_sources(raw):
             if kind not in ("scaling","lore") or source_type not in ("wiki","page") or (source_type=="page" and not target) or (source_type=="wiki" and u.query) or mode not in COMPARISON_MODES:
                 continue
             result.append({"name":str(item.get("name") or host)[:80],"url":url,"type":source_type,"kind":kind,"character":target,"mode":mode,"priority":max(40,min(110,int(item.get("priority",85))))})
-        except (ValueError,TypeError,UnicodeError):
+        except (ValueError,TypeError,UnicodeError,OverflowError):
             continue
     return result[:MAX_CUSTOM_SOURCES]
 
@@ -1460,7 +1460,10 @@ def parse_custom_source(source,query,mode):
         if norm(title) != norm(query):
             raise LookupError("No exact matching character page.")
         data=json.loads(custom_get(url,{"action":"parse","page":title,"prop":"text","format":"json"}))
-        html=data.get("parse",{}).get("text",{}).get("*","")
+        parsed_page=data.get("parse",{})
+        if norm(parsed_page.get("title","")) != norm(title):
+            raise LookupError("Wiki response title does not match the selected character.")
+        html=parsed_page.get("text",{}).get("*","")
         page_url=url+"?"+urlencode({"action":"parse","page":title})
     else:
         html=custom_get(url); title=query; page_url=url
@@ -1468,10 +1471,11 @@ def parse_custom_source(source,query,mode):
     for tag in soup.select("script,style,nav,noscript,.mw-editsection,.reference,.navbox"):
         tag.decompose()
     if source["type"]=="page":
-        heading=soup.find("h1") or soup.title
+        headings=soup.find_all("h1")
+        heading=headings[0] if len(headings)==1 else soup.title if not headings else None
         if not heading or norm(clean_text(heading.get_text(" ",strip=True))) != norm(query):
             raise LookupError("Page heading does not match the selected character.")
-    stats=extract_stats(soup)
+    stats={key: value for key, value in extract_stats(soup).items() if isinstance(value, str) and len(value) <= 7000 and usable_stat(key, value)}
     summary=next((clean_text(p.get_text(" ",strip=True)) for p in soup.find_all("p") if len(clean_text(p.get_text(" ",strip=True)))>=70),"")
     if not stats and not summary:
         raise LookupError("No usable structured stats or description found.")
