@@ -818,3 +818,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .assistant .bubble p.battle-confidence>strong{color:#ccc;font-weight:600}
 .assistant .bubble .verdict-list{font-size:inherit;line-height:1.6}
 @media(max-width:760px){.assistant .bubble p.battle-verdict{padding:9px 11px}.assistant .bubble p.battle-verdict>strong:first-child{font-size:1.08em}}
+
+/* Honest, indeterminate research status. */
+.research-loader{display:flex;align-items:center;gap:10px;min-height:28px}
+.research-stage{font-weight:500;color:#ddd}
+.research-detail,.research-elapsed{margin:4px 0 0 28px;font-size:12px;line-height:1.5;color:#aaa;overflow-wrap:anywhere}
+.research-elapsed{font-variant-numeric:tabular-nums;color:#999}
+@media(max-width:760px){.research-detail,.research-elapsed{font-size:12px}}
