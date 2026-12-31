@@ -1290,6 +1290,71 @@ def infer_ordinary_human_baseline(query: str, summary: str, stats: dict) -> dict
         out.setdefault("weaknesses", "Normal human physiology")
     return out
 
+def parse_custom_source_evidence(source, document, character):
+    """Parse an already supplied document; never perform network requests.
+
+    Custom claims remain separate from canonical stats until explicitly reviewed.
+    """
+    if not isinstance(source, dict) or not isinstance(document, dict):
+        raise ValueError("Invalid custom evidence input.")
+    if source.get("enabled", True) is not True:
+        raise ValueError("Custom source is disabled.")
+    original_url = validate_custom_source_url(source.get("url"))
+    final_url = validate_custom_source_url(document.get("url", original_url))
+    name = source.get("name")
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 80:
+        raise ValueError("Invalid source name.")
+    raw = document.get("text")
+    if not isinstance(raw, str) or len(raw.encode("utf-8")) > 1024 * 1024:
+        raise ValueError("Invalid or oversized evidence document.")
+    if document.get("content_type") not in {"text/html", "application/xhtml+xml"}:
+        raise ValueError("Only structured HTML character evidence is supported.")
+    soup = BeautifulSoup(raw, "html.parser")
+    for tag in soup.select("script,style,template,noscript,nav,footer,header,aside"):
+        tag.decompose()
+    headings = soup.select("h1")
+    if len(headings) != 1:
+        raise ValueError("Evidence requires one unambiguous character heading.")
+    title = clean_text(headings[0].get_text(" ", strip=True))
+    expected = norm(character.title)
+    # Conservative exact canonical-title match; no substring or fuzzy matches.
+    if not expected or norm(title) != expected:
+        raise ValueError("Source heading does not match the canonical character.")
+    stats = extract_stats(soup)
+    if not stats:
+        raise ValueError("No structured character statistics found.")
+    return {
+        "character": character.title,
+        "source": {"name": name.strip(), "url": final_url, "requested_url": original_url,
+                   "title": title, "kind": "custom", "host": urlparse(final_url).hostname},
+        "claims": [{"stat": key, "value": value, "status": "unverified",
+                    "source_url": final_url} for key, value in stats.items()],
+        "identity_match": "exact_normalized_heading",
+        "applied_to_canonical_stats": False,
+    }
+
+
+def collect_custom_source_evidence(character, documents):
+    """Collect isolated evidence from preloaded documents, without touching caches."""
+    if not isinstance(documents, list) or len(documents) > 10:
+        raise ValueError("Provide up to ten preloaded custom documents.")
+    evidence, rejected = [], []
+    seen = set()
+    for index, item in enumerate(documents):
+        try:
+            if not isinstance(item, dict):
+                raise ValueError("Invalid evidence entry.")
+            result = parse_custom_source_evidence(item.get("source"), item.get("document"), character)
+            url = result["source"]["url"]
+            if url in seen:
+                raise ValueError("Duplicate evidence URL.")
+            seen.add(url)
+            evidence.append(result)
+        except ValueError as exc:
+            rejected.append({"index": index, "reason": str(exc)})
+    return {"evidence": evidence, "rejected": rejected, "network_fetching_enabled": False}
+
+
 def research_character(query: str, mode: str = "all_fully_adapted") -> Character:
     query = resolve_character_name(query)
     mode = mode if mode in COMPARISON_MODES else "all_fully_adapted"
