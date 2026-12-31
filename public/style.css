@@ -836,3 +836,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .source-disagreement>strong{display:block;margin-bottom:5px}
 .source-disagreement>p{margin:4px 0 10px;color:var(--muted,#aaa);font-size:.9em}
 .source-disagreement-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+
+
+/* Modern UI: keep the current/default chat rules picker spacious and aligned
+   with the flat interface. The legacy stylesheet intentionally retains its
+   classic two-column layout. */
+@media(min-width:761px){
+  .mode-settings-modal{width:min(720px,calc(100vw - 40px));height:min(760px,88vh);border-radius:6px}
+  .mode-settings-list{display:block;grid-template-columns:none;column-gap:0;padding:6px 14px 16px}
+  .mode-settings-option{grid-template-columns:28px minmax(0,1fr) 42px;gap:12px;min-height:64px;padding:12px 14px;border-radius:5px}
+  .mode-settings-option .mode-copy b{font-size:13px}
+  .mode-settings-option .mode-copy small{font-size:11px;line-height:1.45}
+  .mode-settings-section{padding:14px 14px 7px}
+  .mode-settings-footer{border-radius:0}
+}
+.mode-settings-modal{border-radius:6px}
+.mode-settings-modal .modal-head{border-radius:0}
+.mode-settings-search{border-radius:5px}
+.mode-settings-tab{border-radius:5px}
+.mode-settings-footer button{border-radius:5px}
