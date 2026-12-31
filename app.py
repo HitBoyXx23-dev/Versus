@@ -3300,6 +3300,64 @@ def fetch_custom_source(url):
     raise ValueError("Too many source redirects.")
 
 
+def parse_custom_evidence(character_title, source, document):
+    """Parse supplied text only. Claims remain unverified and separate from canon."""
+    if not isinstance(character_title, str) or not norm(character_title):
+        raise ValueError("A resolved character title is required.")
+    if not isinstance(source, dict) or not isinstance(document, dict):
+        raise ValueError("Invalid evidence input.")
+    url = validate_custom_source_url(source.get("url"))
+    name = source.get("name")
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 80:
+        raise ValueError("Invalid source name.")
+    text = document.get("text")
+    if not isinstance(text, str) or len(text.encode("utf-8")) > 1024 * 1024:
+        raise ValueError("Invalid or oversized evidence text.")
+    kind = document.get("content_type")
+    candidates = {}
+    if kind in {"text/html", "application/xhtml+xml"}:
+        soup = BeautifulSoup(text, "html.parser")
+        for tag in soup.select("script,style,nav,footer,header,aside,iframe,template"):
+            tag.decompose()
+        headings = soup.find_all("h1")
+        if len(headings) != 1:
+            raise ValueError("Evidence must have one explicit character heading.")
+        title = clean_text(headings[0].get_text(" ", strip=True))
+        candidates = extract_stats(soup)
+    elif kind == "text/plain":
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if not lines or not lines[0].lower().startswith("character:"):
+            raise ValueError("Plain text evidence must start with Character: NAME.")
+        title = clean_text(lines[0].split(":", 1)[1])
+        for line in lines[1:]:
+            label, sep, value = line.partition(":")
+            key = STAT_LABELS.get(clean_text(label).lower())
+            if sep and key and key not in candidates:
+                candidates[key] = clean_text(value)
+    elif kind == "application/json":
+        try:
+            data = json.loads(text)
+        except (ValueError, RecursionError):
+            raise ValueError("Invalid evidence JSON.") from None
+        if not isinstance(data, dict) or not isinstance(data.get("character"), str) or not isinstance(data.get("stats"), dict):
+            raise ValueError("JSON evidence requires character and stats fields.")
+        title = clean_text(data["character"])
+        for label, value in data["stats"].items():
+            key = STAT_LABELS.get(clean_text(label).lower().replace("_", " "))
+            if key and isinstance(value, str) and key not in candidates:
+                candidates[key] = clean_text(value)
+    else:
+        raise ValueError("Unsupported evidence format.")
+    # Require an exact normalized resolved identity, not a fuzzy name match.
+    if norm(title) != norm(character_title) or not identity_title_ok(character_title, title):
+        raise ValueError("Evidence character identity does not match.")
+    claims = {}
+    for key, value in candidates.items():
+        if isinstance(value, str) and 0 < len(value) <= 7000 and usable_stat(key, value):
+            claims[key] = {"value": value, "source_url": url, "source_name": name.strip(), "verified": False}
+    return {"character": title, "source": {"name": name.strip(), "url": url, "kind": "custom", "verified": False}, "claims": claims, "applied_to_comparison": False}
+
+
 @app.post("/api/sources/validate")
 def api_validate_custom_sources():
     # Stateless: the browser owns the source list; no shared server-side storage.
