@@ -265,3 +265,12 @@ function syncVisualViewport(){const v=window.visualViewport;if(v&&v.scale===1)do
 window.visualViewport?.addEventListener('resize',syncVisualViewport);window.addEventListener('resize',syncVisualViewport);syncVisualViewport();
 
 function focusDesktopPrompt(){if(!matchMedia('(pointer: coarse)').matches)promptEl.focus()}
+
+/* Alternate source accuracy notices without animation. */
+const accuracyNotice=document.querySelector('.accuracy-hint');
+if(accuracyNotice){
+ const notices=['Versus retrieves information from external sources. Information may be inaccurate, and sources may disagree.','Versus may be wrong or sources may disagree. Check the linked wiki pages before treating a result as definitive.'];
+ let noticeIndex=0;
+ accuracyNotice.textContent=notices[noticeIndex];
+ setInterval(()=>{if(document.hidden)return;noticeIndex=(noticeIndex+1)%notices.length;accuracyNotice.textContent=notices[noticeIndex]},12000);
+}
