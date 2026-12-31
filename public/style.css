@@ -628,3 +628,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .custom-source-row{flex-wrap:wrap}.custom-source-row>div{flex-basis:100%}
 .modal{max-height:calc(var(--visual-height,100dvh) - env(safe-area-inset-top));overflow-y:auto}.source-chip{min-height:52px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Sidebar and history polish, preserving responsive drawer positioning. */
+.sidebar{background:var(--sidebar);padding-inline:10px;box-sizing:border-box}
+.nav-item{height:40px;min-height:40px;border-radius:8px;padding-inline:10px;gap:10px;font-size:14px;font-weight:500}
+.history{min-height:0;padding:4px 0 8px;overscroll-behavior:contain}
+.history-row{min-width:0;min-height:38px;border:1px solid transparent;border-radius:8px;margin-bottom:2px;gap:2px}
+.history-row.active{background:#242424;border-color:transparent}
+.history button{border-radius:7px;font-size:13px}
+.history .history-open{height:38px;padding-inline:10px;color:#ddd}
+.history .history-delete{color:#a0a0a0;border-radius:6px}
+.history-row:focus-within{background:#202020}
+.history-row.active .history-open{color:#fff}
+@media(hover:hover) and (pointer:fine){
+ .nav-item:hover,.history-row:hover{background:#202020;border-color:transparent}
+ .history .history-open:hover{background:transparent}
+ .history-row:not(:hover):not(:focus-within) .history-delete{opacity:0}
+ .history-row:hover .history-delete,.history-row:focus-within .history-delete{opacity:1}
+}
+@media(max-width:760px){
+ .nav-item{height:46px;min-height:46px}
+ .history-row{min-height:46px}
+ .history .history-open{height:44px;font-size:14px}
+ .history .history-delete{width:44px;height:44px;flex-basis:44px;opacity:1}
+}
