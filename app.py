@@ -4,6 +4,7 @@ import io
 import http.client
 import ipaddress
 import ssl
+from urllib.parse import urlencode
 import json
 import os
 import re
@@ -529,6 +530,7 @@ class Character:
     sources: list[dict]
     scraped_at: int
     canon: dict = field(default_factory=dict)
+    source_warnings: list[str] = field(default_factory=list)
 
 
 def clean_text(value: str) -> str:
@@ -1290,6 +1292,9 @@ def infer_ordinary_human_baseline(query: str, summary: str, stats: dict) -> dict
         out.setdefault("weaknesses", "Normal human physiology")
     return out
 
+
+# Browser-scoped custom sources. No global registry changes or shared cache writes.
+MAX_CUSTOM_SOURCES = 6
 def parse_custom_source_evidence(source, document, character):
     """Parse an already supplied document; never perform network requests.
 
@@ -1355,13 +1360,75 @@ def collect_custom_source_evidence(character, documents):
     return {"evidence": evidence, "rejected": rejected, "network_fetching_enabled": False}
 
 
-def research_character(query: str, mode: str = "all_fully_adapted") -> Character:
+def validate_custom_url(value):
+    normalized = validate_custom_source_url(value)
+    parsed = urlparse(normalized)
+    return parsed, parsed.hostname
+
+def custom_get(url, params=None):
+    parsed, host = validate_custom_url(url)
+    if params:
+        query = "&".join(x for x in (parsed.query, urlencode(params)) if x)
+        parsed = parsed._replace(query=query)
+    return fetch_custom_source(parsed.geturl())["text"]
+
+def sanitize_custom_sources(raw):
+    result=[]
+    for item in (raw[:50] if isinstance(raw,list) else []):
+        if not isinstance(item,dict) or item.get("enabled") is False:
+            continue
+        try:
+            url=validate_custom_source_url(item.get("url","")); u,host=validate_custom_url(url)
+            kind=item.get("kind","lore"); source_type=item.get("type","page")
+            target=str(item.get("character") or "").strip()[:120]
+            mode=item.get("mode","all_fully_adapted")
+            if kind not in ("scaling","lore") or source_type not in ("wiki","page") or (source_type=="page" and not target) or (source_type=="wiki" and u.query) or mode not in COMPARISON_MODES:
+                continue
+            result.append({"name":str(item.get("name") or host)[:80],"url":url,"type":source_type,"kind":kind,"character":target,"mode":mode,"priority":max(40,min(110,int(item.get("priority",85))))})
+        except (ValueError,TypeError,UnicodeError):
+            continue
+    return result[:MAX_CUSTOM_SOURCES]
+
+def relevant_custom_sources(custom,query,mode):
+    return [s for s in custom if s["mode"]==mode and (not s["character"] or norm(resolve_character_name(s["character"]))==norm(resolve_character_name(query)))]
+
+def parse_custom_source(source,query,mode):
+    url=source["url"]; u,host=validate_custom_url(url)
+    if source["type"]=="wiki":
+        data=json.loads(custom_get(url,{"action":"query","list":"search","srsearch":query,"srlimit":8,"format":"json"}))
+        candidates=[x for x in data.get("query",{}).get("search",[]) if identity_title_ok(query,x.get("title",""))]
+        if not candidates:
+            raise LookupError("No matching character page.")
+        title=max(candidates,key=lambda x:title_score(query,x["title"],x.get("snippet","")))["title"]
+        if norm(title) != norm(query):
+            raise LookupError("No exact matching character page.")
+        data=json.loads(custom_get(url,{"action":"parse","page":title,"prop":"text","format":"json"}))
+        html=data.get("parse",{}).get("text",{}).get("*","")
+        page_url=url+"?"+urlencode({"action":"parse","page":title})
+    else:
+        html=custom_get(url); title=query; page_url=url
+    soup=BeautifulSoup(html,"html.parser")
+    for tag in soup.select("script,style,nav,noscript,.mw-editsection,.reference,.navbox"):
+        tag.decompose()
+    if source["type"]=="page":
+        heading=soup.find("h1") or soup.title
+        if not heading or norm(clean_text(heading.get_text(" ",strip=True))) != norm(query):
+            raise LookupError("Page heading does not match the selected character.")
+    stats=extract_stats(soup)
+    summary=next((clean_text(p.get_text(" ",strip=True)) for p in soup.find_all("p") if len(clean_text(p.get_text(" ",strip=True)))>=70),"")
+    if not stats and not summary:
+        raise LookupError("No usable structured stats or description found.")
+    return SourcePage(source["name"]+" (custom)",host,title,page_url,summary[:3000],stats,None,source["priority"]+min(35,len(stats)*3.5)+40,source["kind"])
+
+def research_character(query: str, mode: str = "all_fully_adapted", custom_sources=None) -> Character:
     query = resolve_character_name(query)
     mode = mode if mode in COMPARISON_MODES else "all_fully_adapted"
-    cached = load_cache(f"{PROFILE_CACHE_VERSION}:{mode}:{query}")
+    custom = relevant_custom_sources(custom_sources or [], query, mode)
+    cache_id = f"{PROFILE_CACHE_VERSION}:{mode}:{query}"
+    cached = None if custom else load_cache(cache_id)
     if cached:
         return Character(**cached)
-    if mode == "pre_reincarnation":
+    if mode == "pre_reincarnation" and not custom:
         pre = builtin_character(query, mode)
         if pre and norm(pre.title) in PRE_REINCARNATION_FALLBACKS:
             save_cache(f"{PROFILE_CACHE_VERSION}:{mode}:{query}", asdict(pre))
@@ -1381,6 +1448,15 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
                     pass
         return pages
 
+    custom_warnings=[]
+    if custom:
+        with ThreadPoolExecutor(max_workers=min(3,len(custom))) as pool:
+            jobs={pool.submit(parse_custom_source,src,query,mode):src for src in custom}
+            for future in as_completed(jobs):
+                try:
+                    found.append(future.result())
+                except Exception as exc:
+                    custom_warnings.append(f"{jobs[future]['name']}: {str(exc)[:160]}")
     found.extend(run_batch(first))
     try:
         found.append(parse_acdb(query, mode))
@@ -1400,19 +1476,20 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
             unique[p.url] = p
     found = sorted(unique.values(), key=lambda p: p.quality, reverse=True)
     if not found:
-        stale = load_cache_stale(f"{PROFILE_CACHE_VERSION}:{mode}:{query}")
+        stale = None if custom else load_cache_stale(cache_id)
         if stale:
             return Character(**stale)
         canonical = resolve_character_name(query)
         if norm(canonical) != norm(query):
-            stale = load_cache_stale(f"{PROFILE_CACHE_VERSION}:{mode}:{canonical}")
+            stale = None if custom else load_cache_stale(f"{PROFILE_CACHE_VERSION}:{mode}:{canonical}")
             if stale:
                 stale["query"] = query
                 return Character(**stale)
         fallback = builtin_character(query, mode)
         if fallback:
+            fallback.source_warnings=custom_warnings
             return fallback
-        raise LookupError(f"I couldn't find a usable public wiki page for '{query}'.")
+        raise LookupError(f"I couldn't find a usable public wiki page for '{query}'. " + " ".join(custom_warnings))
 
                                                                                                   
     canonical_q = MODE_QUERY_OVERRIDES.get((norm(query), mode), resolve_character_name(query))
@@ -1443,7 +1520,7 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
     image_page = next((p for p in found if p.image), primary)
     sources = [
         {"name": p.site_name, "host": p.host, "title": p.title, "url": p.url, "kind": p.kind}
-        for p in found[:8]
+        for p in sorted(found,key=lambda p:p.site_name.endswith(" (custom)"),reverse=True)[:8]
     ]
     display_title = canonical_q if mode == "pre_reincarnation" and MODE_QUERY_OVERRIDES.get((norm(query), mode)) else primary.title
     canonical_norm = norm(CHARACTER_ALIASES.get(norm(query), query))
@@ -1484,8 +1561,10 @@ def research_character(query: str, mode: str = "all_fully_adapted") -> Character
         sources=sources,
         scraped_at=int(time.time()),
         canon=canon_policy_for(query, mode),
+        source_warnings=custom_warnings,
     )
-    save_cache(f"{PROFILE_CACHE_VERSION}:{mode}:{query}", asdict(char))
+    if not custom:
+        save_cache(cache_id, asdict(char))
     return char
 
 
@@ -3386,7 +3465,7 @@ def api_validate_custom_sources():
             validated.append({"name": name.strip(), "url": url, "enabled": enabled})
         except ValueError as exc:
             return jsonify({"error": str(exc), "index": index}), 400
-    return jsonify({"sources": validated, "validation": "syntax_only", "research_enabled": False})
+    return jsonify({"sources": validated, "validation": "syntax_only", "research_enabled": True})
 
 
 @app.post("/api/disambiguate")
@@ -3406,7 +3485,7 @@ def api_character():
     if conflicts: return jsonify({"error": " ".join(conflicts)}), 400
     if not q: return jsonify({"error":"Enter a character name."}), 400
     try:
-        result = asdict(research_character(q, research_mode_for(ids)))
+        result = asdict(research_character(q, research_mode_for(ids), sanitize_custom_sources(body.get("custom_sources"))))
         result["active_modes"] = ids
         return jsonify(result)
     except Exception as e: return jsonify({"error":str(e)}), 500
@@ -3423,7 +3502,7 @@ def api_compare():
     if not a_name or not b_name: return jsonify({"error":"Provide two character names."}), 400
     try:
         with ThreadPoolExecutor(max_workers=2) as pool:
-            fa, fb = pool.submit(research_character, a_name, research_mode), pool.submit(research_character, b_name, research_mode)
+            fa, fb = pool.submit(research_character, a_name, research_mode, sanitize_custom_sources(body.get("custom_sources"))), pool.submit(research_character, b_name, research_mode, sanitize_custom_sources(body.get("custom_sources")))
             a, b = fa.result(), fb.result()
         theories = sanitize_theories(body.get("theories") or [])
         cmp = apply_theories(compare_chars(a, b, mode), a, b, theories, mode)
@@ -3449,7 +3528,7 @@ def api_multi():
     try:
         chars = {}
         with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, len(names))) as pool:
-            futs = {pool.submit(research_character, n, research_mode): n for n in names}
+            futs = {pool.submit(research_character, n, research_mode, sanitize_custom_sources(body.get("custom_sources"))): n for n in names}
             for fut in as_completed(futs): chars[futs[fut]] = fut.result()
         ordered = [chars[n] for n in names]
         scores = {c.title: 0.0 for c in ordered}; wins = {c.title: 0 for c in ordered}; losses = {c.title: 0 for c in ordered}; draws = {c.title: 0 for c in ordered}
@@ -3589,7 +3668,7 @@ def api_gauntlet():
     try:
         names = [base_name] + opponents; chars = {}
         with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, len(names))) as pool:
-            futs = {pool.submit(research_character, n, research_mode): n for n in names}
+            futs = {pool.submit(research_character, n, research_mode, sanitize_custom_sources(body.get("custom_sources"))): n for n in names}
             for fut in as_completed(futs): chars[futs[fut]] = fut.result()
         base = chars[base_name]; theories = sanitize_theories(body.get("theories") or []); results = []
         for name in opponents:

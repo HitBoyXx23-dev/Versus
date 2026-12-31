@@ -97,3 +97,13 @@ Image identification uses reverse-image matching first. If a high-confidence ani
 
 
 Versus v15 improves interpretation-sensitive matchups by separating higher-end cosmology scenarios from conservative direct-evidence scenarios. It also recognizes named endgame abilities for supported canon versions and reports ability toolkit quality instead of using a raw ability-count sentence.
+
+## Custom research sources
+
+Open Sources or Settings > Custom research sources. Save up to 50 public HTTPS character page URLs or MediaWiki API endpoints. Enable up to six at once. Select the character, canon mode, evidence type and priority. Edit, disable or remove sources. Sources are browser-local and sent with character research, 1v1 comparisons, multi-character battles and gauntlets. Custom page headings must match the character; only recognized structured stats affect scoring. Custom research bypasses shared caches. Errors appear on source cards. Redirects are bounded and every destination is revalidated. Credentials, private network addresses and oversized responses are blocked.
+
+## Conversational follow-ups
+
+Try "Why did they win?", "Who is faster?", "How could the loser win?", "Show sources", "Summarize", or "What if speed was equal?". Supported questions use the current matchup context, with hypothetical rules applied temporarily. No AI model is called. Unknown questions may need rephrasing.
+
+Settings > Use em dashes controls assistant reply punctuation, including historical replies. It is disabled by default. Original saved messages and user text are preserved.

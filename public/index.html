@@ -9,7 +9,7 @@
   <meta name="format-detection" content="telephone=no">
   <title>Versus</title>
   <link rel="icon" href="/verus.ico" sizes="any">
-  <link rel="stylesheet" href="/style.css?v=versus-mobile-1">
+  <link rel="stylesheet" href="/style.css?v=versus-sources-2">
 </head>
 <body>
 <div class="app">
@@ -22,10 +22,11 @@
     <div class="history" id="history"></div>
   </aside>
 
+  <button id="sidebarScrim" class="sidebar-scrim" aria-label="Close navigation"></button>
   <main class="main">
     <header class="topbar">
       <button class="mobile-menu" id="menu">☰</button>
-      <div class="app-title" id="pageTitle"></div>
+      <div class="app-title" id="pageTitle">Versus</div><button id="mobileNewChat" class="mobile-new-chat" aria-label="New chat">＋</button>
     </header>
 
     <section class="chat" id="chatPage">
@@ -90,6 +91,7 @@
             <div><b>Use em dashes</b><span>Allow em dashes in assistant replies. Off by default.</span></div>
             <input type="checkbox" id="settingEmDashes">
           </label>
+          <div class="setting-row"><div><b>Custom research sources</b><span>Add or disable character pages and wiki APIs.</span></div><button class="secondary-button" id="manageSources" type="button">Manage sources</button></div>
           <label class="setting-row">
             <div><b>Show composer hint</b><span>Show the small adaptation/source note below the message box.</span></div>
             <input type="checkbox" id="settingHint">
@@ -216,7 +218,7 @@
   <div class="modal">
     <div class="modal-head"><h2>Sources</h2><button id="closeSources">×</button></div>
     <p>Public wiki sources are loaded automatically. They are used as reference indexes for canon feats, profile data, and character identity across anime, games, comics, and other fiction.</p>
-    <section class="custom-source-panel"><h3>Custom sources</h3><p>Save research sources on this device. Research integration is not available yet.</p><form id="customSourceForm"><label>Source name<input id="customSourceName" maxlength="80" required placeholder="Character wiki"></label><label>Website or character page<input id="customSourceUrl" type="url" maxlength="2048" required placeholder="https://example.org/wiki/Character"></label><button type="submit">Add source</button></form><p id="customSourceStatus" role="status" aria-live="polite"></p><div id="customSourceList"></div></section><h3>Automatic sources</h3><div id="sourceList" class="source-list"></div>
+    <section class="custom-source-panel"><h3>Custom sources</h3><form id="customSourceForm"><label>Source name<input id="customSourceName" maxlength="80" required placeholder="Character wiki"></label><label>Source type<select id="customSourceType"><option value="page">Character page</option><option value="wiki">MediaWiki API</option></select></label><label class="wide">Public HTTPS URL<input id="customSourceUrl" type="url" maxlength="1000" required placeholder="https://example.org/wiki/Character"></label><label>Character name<input id="customSourceCharacter" maxlength="120" required placeholder="Character name"></label><label>Evidence type<select id="customSourceKind"><option value="lore">Lore</option><option value="scaling">Scaling / stats</option></select></label><label>Canon mode<select id="customSourceMode"><option value="all_fully_adapted">All fully adapted</option></select></label><label>Priority<select id="customSourcePriority"><option value="60">Low</option><option value="85" selected>Normal</option><option value="110">High</option></select></label><button class="wide" type="submit">Add source</button></form><p id="customSourceStatus" role="status" aria-live="polite">Sources stay in this browser. Public HTTPS only. Structured stats are needed for scoring.</p><div id="customSourceList"></div></section><h3>Automatic sources</h3><div id="sourceList" class="source-list"></div>
   </div>
 </div>
 
@@ -294,6 +296,6 @@
     <div class="mode-settings-list" id="settingsModeList"></div><div class="mode-settings-footer"><span>Select multiple compatible rules. Source continuities remain mutually exclusive.</span><button id="doneModeSettings" type="button">Done</button></div>
   </div>
 </div>
-<script src="/app.js"></script>
+<script src="/app.js?v=versus-sources-2"></script>
 </body>
 </html>
