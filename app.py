@@ -707,7 +707,9 @@ def resolve_character_name(value: str) -> str:
     direct = CHARACTER_ALIASES.get(raw)
     if direct:
         return direct
-    if re.search(r'\([^)]{2,200}\)
+    if re.search(r'\([^)]{2,200}\)$', value.strip()) or any(raw == norm(c["query"]) for group in AMBIGUOUS_CHARACTER_MAP.values() for c in group):
+        return value
+    choices = list(CHARACTER_ALIASES.keys())
     match = get_close_matches(raw, choices, n=1, cutoff=0.88)
     if match:
         return CHARACTER_ALIASES[match[0]]
