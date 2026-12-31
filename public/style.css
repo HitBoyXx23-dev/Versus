@@ -706,3 +706,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .no-animations .typing:before,.no-animations .research-orbit,.no-animations .image-id-status.loading:after{animation:none!important}
 @media(max-width:760px){.research-loader,.typing{font-size:14px;align-items:center}}
 @media(prefers-reduced-motion:reduce){.typing:before,.research-orbit,.image-id-status.loading:after{animation:none!important}}
+
+/* Minimal empty conversation welcome, without decorative panels. */
+.hero>div{width:100%;max-width:520px;min-width:0}
+.hero h1{font-size:clamp(30px,4vw,42px);font-weight:600;line-height:1.18;letter-spacing:-.035em;text-wrap:balance}
+.hero p{max-width:440px;margin:12px auto 0;color:#a0a0a0;font-size:15px;line-height:1.6;text-wrap:balance}
+@media(max-width:760px){
+ .hero{padding-inline:22px;box-sizing:border-box}
+ .hero h1{font-size:clamp(28px,8vw,36px)}
+ .hero p{max-width:340px;font-size:14px;margin-top:10px}
+}
