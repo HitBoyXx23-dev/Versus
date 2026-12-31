@@ -755,3 +755,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .image-upload-button,.send{width:44px;height:44px;min-width:44px;flex-basis:44px}
  .accuracy-hint{font-size:10px;padding-inline:4px}
 }
+
+/* Conversation search excerpts. */
+.history .history-result .history-open{height:auto;min-height:54px;padding-block:8px;line-height:1.4}
+.history-match{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;color:#aaa;margin-top:3px}
+@media(max-width:760px){.history .history-result .history-open{min-height:60px}.history-match{font-size:12px}}
