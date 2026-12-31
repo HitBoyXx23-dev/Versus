@@ -760,3 +760,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .history .history-result .history-open{height:auto;min-height:54px;padding-block:8px;line-height:1.4}
 .history-match{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400;color:#aaa;margin-top:3px}
 @media(max-width:760px){.history .history-result .history-open{min-height:60px}.history-match{font-size:12px}}
+
+/* Brief, monochrome indication of a located message. */
+.msg.search-target>.bubble{outline:2px solid #777!important;outline-offset:5px}
+.msg.search-target{scroll-margin-block:20px}
