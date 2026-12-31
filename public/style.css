@@ -495,3 +495,29 @@ img,svg,video,canvas{max-width:100%}
 .disambiguation{max-width:640px}.disambiguation>p{margin:0 0 8px}.disambiguation-note{color:#888;font-size:13px}.disambiguation-options{display:grid;gap:8px;margin-top:14px}.disambiguation-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;border:1px solid #262626;background:#101010;color:#eee;border-radius:12px;padding:11px 13px;min-height:58px;cursor:pointer}.disambiguation-option:hover{background:#171717;border-color:#343434}.disambiguation-option span{display:grid;gap:3px}.disambiguation-option b{font-size:14px;font-weight:650}.disambiguation-option small{font-size:11px;color:#858585}.disambiguation-option i{font-style:normal;color:#777;font-size:20px}.disambiguation-option.secondary-choice{background:transparent;border-style:dashed}.muted-inline{color:#858585;font-size:12px}@media(max-width:700px){.disambiguation-options{gap:7px}.disambiguation-option{min-height:64px;padding:12px}.disambiguation-option b{font-size:15px}.disambiguation-option small{font-size:12px;line-height:1.35}}
 
 .custom-source-panel{border:1px solid #333;padding:14px;margin:12px 0 20px}.custom-source-panel h3{margin:0 0 8px}.custom-source-panel form{display:grid;gap:10px}.custom-source-panel label{display:grid;gap:5px;font-size:13px}.custom-source-panel input,.custom-source-panel button{font:inherit;color:inherit;background:#171717;border:1px solid #444;padding:10px;min-width:0;box-sizing:border-box}.custom-source-panel button{cursor:pointer;min-height:44px}.custom-source-panel input{width:100%;font-size:16px}.custom-source-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #333;padding:10px 0}.custom-source-row>div{flex:1 1 160px;min-width:0}.custom-source-row small{display:block;overflow-wrap:anywhere;color:#aaa;margin-top:4px}.custom-source-row button[aria-pressed="true"]{border-color:#888}.custom-source-panel #customSourceStatus{font-size:13px;color:#bbb}
+
+/* Consistent monochrome action controls */
+:root{--action-radius:6px;--action-border:#383838;--action-bg:#141414;--action-hover:#222;--action-gap:8px}
+.secondary-button,.danger-button,.mode-setting-button,.smart-select-button,.mode-button,.image-use-button,.mode-settings-footer button,.custom-source-panel button{border-radius:var(--action-radius);font-weight:600;line-height:1.25}
+.secondary-button,.image-use-button,.custom-source-panel button{background:var(--action-bg);border:1px solid var(--action-border);color:#e8e8e8;padding:9px 12px;min-height:36px;height:auto}
+.nav-item,.history button{border-radius:var(--action-radius)}
+.mode-setting-button,.smart-select-button,.mode-button{gap:var(--action-gap)}
+.custom-source-panel form{gap:12px}
+.custom-source-panel input{border-radius:var(--action-radius);min-height:42px}
+.custom-source-panel form button[type="submit"]{background:#eee;color:#111;border-color:#eee}
+.custom-source-panel form button[type="submit"]:disabled{opacity:.55}
+.custom-source-panel #customSourceList{margin-top:12px}
+.custom-source-row{gap:var(--action-gap)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #bdbdbd;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.55}
+@media(hover:hover) and (pointer:fine){
+ .secondary-button:not(:disabled):hover,.image-use-button:not(:disabled):hover,.custom-source-panel button:not(:disabled):hover{background:var(--action-hover);border-color:#666}
+ .custom-source-panel form button[type="submit"]:not(:disabled):hover{background:#ccc;color:#111}
+}
+@media(max-width:700px){
+ .secondary-button,.danger-button,.image-use-button,.custom-source-panel button,.mode-settings-footer button{min-height:44px}
+ .custom-source-panel{padding:12px}
+ .custom-source-row>div{flex-basis:100%}
+ .custom-source-row button{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none!important;animation:none!important}button:active{transform:none!important}}
