@@ -33,7 +33,7 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 USER_AGENT = os.getenv("SCRAPER_USER_AGENT", "VersusResearch/3.0 (local public-wiki comparison tool)")
 TIMEOUT = int(os.getenv("HTTP_TIMEOUT", "12"))
-PROFILE_CACHE_VERSION = "fullcanon-v24"
+PROFILE_CACHE_VERSION = "fullcanon-v25"
 CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "21600"))
 MAX_WORKERS = int(os.getenv("MAX_WORKERS", "10"))
 
@@ -143,6 +143,12 @@ CHARACTER_ALIASES = {
     "mumen rider": "Mumen Rider",
     "mumen": "Mumen Rider",
     "superman": "Superman",
+    "toaa": "The One Above All",
+    "the one above all": "The One Above All",
+    "one above all": "The One Above All",
+    "marvel one above all": "The One Above All",
+    "the one-above-all": "The One Above All",
+    "one-above-all": "The One Above All",
     "batman": "Batman",
     "thanos": "Thanos",
     "the mad titan": "Thanos",
@@ -255,7 +261,10 @@ CHARACTER_ALIASES = {
 
 ROUTE_HINTS = {
     "goku": ["dragonball.fandom.com"], "xeno": ["dragonball.fandom.com"], "xeno goku": ["dragonball.fandom.com"], "vegeta": ["dragonball.fandom.com"], "frieza": ["dragonball.fandom.com"],
-    "superman": ["dc.fandom.com"], "batman": ["dc.fandom.com"], "flash": ["dc.fandom.com"], "wonder woman": ["dc.fandom.com"],
+    "superman": ["dc.fandom.com"],
+    "the one above all": ["marvel.fandom.com"],
+    "one above all": ["marvel.fandom.com"],
+    "toaa": ["marvel.fandom.com"], "batman": ["dc.fandom.com"], "flash": ["dc.fandom.com"], "wonder woman": ["dc.fandom.com"],
     "thanos": ["marvel.fandom.com"], "doctor doom": ["marvel.fandom.com"], "dr doom": ["marvel.fandom.com"], "victor von doom": ["marvel.fandom.com"],
     "rimuru": ["tensura.fandom.com"], "veldora": ["tensura.fandom.com"],
     "cid": ["the-eminence-in-shadow.fandom.com"], "cid kagenou": ["the-eminence-in-shadow.fandom.com"],
@@ -582,6 +591,7 @@ class Character:
     scraped_at: int
     canon: dict = field(default_factory=dict)
     source_warnings: list[str] = field(default_factory=list)
+    source_disagreements: list[dict] = field(default_factory=list)
 
 
 def clean_text(value: str) -> str:
@@ -1508,6 +1518,26 @@ def parse_custom_source(source,query,mode):
         raise LookupError("No usable structured stats or description found.")
     return SourcePage(source["name"]+" (custom)",host,title,page_url,summary[:3000],stats,None,source["priority"]+min(35,len(stats)*3.5)+40,source["kind"])
 
+def source_disagreement_details(pages):
+    """Return disagreements with the exact source pages that made each claim."""
+    details = []
+    for key, scorer in (("tier", tier_score), ("speed", speed_score)):
+        claims = {}
+        for page in pages:
+            value = page.stats.get(key)
+            if not value or not usable_stat(key, value):
+                continue
+            score = scorer(value)
+            if score is not None:
+                claims.setdefault(page.host, {"score": score, "name": page.site_name, "value": clean_text(value)[:180], "title": page.title, "url": page.url, "kind": page.kind})
+        if len(claims) < 2:
+            continue
+        low = min(claims.values(), key=lambda item: item["score"])
+        high = max(claims.values(), key=lambda item: item["score"])
+        if high["score"] != low["score"]:
+            details.append({"field": key, "lower_claim": {k: v for k, v in low.items() if k != "score"}, "higher_claim": {k: v for k, v in high.items() if k != "score"}, "explanation": "Different forms, continuities, or scaling interpretations may explain this difference."})
+    return details
+
 def source_disagreement_warnings(pages):
     warnings = []
     for key, scorer in (("tier", tier_score), ("speed", speed_score)):
@@ -1671,6 +1701,7 @@ def research_character(query: str, mode: str = "all_fully_adapted", custom_sourc
         scraped_at=int(time.time()),
         canon=canon_policy_for(query, mode),
         source_warnings=custom_warnings,
+        source_disagreements=source_disagreement_details(ordered),
     )
     if not custom:
         save_cache(cache_id, asdict(char))
