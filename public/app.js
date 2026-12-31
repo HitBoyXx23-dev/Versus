@@ -206,7 +206,7 @@ loadNetworkInfo();
 const CUSTOM_SOURCE_KEY='versus-custom-sources-v1';
 function readCustomSources(){try{const data=JSON.parse(localStorage.getItem(CUSTOM_SOURCE_KEY)||'[]');return Array.isArray(data)?data.filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string'):[]}catch{return[]}}
 function writeCustomSources(items){try{localStorage.setItem(CUSTOM_SOURCE_KEY,JSON.stringify(items));renderCustomSources();return true}catch{document.querySelector('#customSourceStatus').textContent='Could not save sources on this device.';return false}}
-function renderCustomSources(){const box=document.querySelector('#customSourceList');if(!box)return;box.replaceChildren();const items=readCustomSources();if(!items.length){box.textContent='No custom sources saved.';return}items.forEach((item,index)=>{const row=document.createElement('div');row.className='custom-source-row';const info=document.createElement('div');const name=document.createElement('b');name.textContent=item.name;const url=document.createElement('small');url.textContent=item.url;info.append(name,url);const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.enabled?'Enabled':'Disabled';toggle.setAttribute('aria-pressed',String(!!item.enabled));toggle.onclick=()=>{const fresh=readCustomSources();if(fresh[index]?.url!==item.url)return;fresh[index].enabled=!item.enabled;writeCustomSources(fresh)};const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{const fresh=readCustomSources();if(fresh[index]?.url!==item.url)return;fresh.splice(index,1);writeCustomSources(fresh)};row.append(info,toggle,remove);box.append(row)})}
+function renderCustomSources(){const box=document.querySelector('#customSourceList');if(!box)return;box.replaceChildren();const items=readCustomSources();if(!items.length){box.textContent='No custom sources saved.';return}items.forEach((item,index)=>{const row=document.createElement('div');row.className='custom-source-row';const info=document.createElement('div');const name=document.createElement('b');name.textContent=item.name;const url=document.createElement('small');url.textContent=item.url;info.append(name,url);const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.enabled?'Enabled':'Disabled';toggle.setAttribute('aria-pressed',String(!!item.enabled));toggle.onclick=()=>{const fresh=readCustomSources();if(fresh[index]?.url!==item.url)return;fresh[index].enabled=!item.enabled;writeCustomSources(fresh)};const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{const fresh=readCustomSources();if(fresh[index]?.url!==item.url)return;fresh.splice(index,1);writeCustomSources(fresh)};const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>{const form=document.querySelector('#customSourceForm');form.dataset.editUrl=item.url;document.querySelector('#customSourceName').value=item.name;document.querySelector('#customSourceUrl').value=item.url;form.querySelector('button[type="submit"]').textContent='Save changes';document.querySelector('#customSourceStatus').textContent='Editing source. Saving will revalidate its URL.';document.querySelector('#customSourceName').focus()};row.append(info,toggle,edit,remove);box.append(row)})}
 document.querySelector('#customSourceForm')?.addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.target,status=document.querySelector('#customSourceStatus'),button=form.querySelector('button[type="submit"]');
@@ -216,19 +216,26 @@ document.querySelector('#customSourceForm')?.addEventListener('submit',async e=>
   try{url=new URL(document.querySelector('#customSourceUrl').value.trim());if(url.protocol!=='https:'||url.username||url.password)throw Error();url.hash=''}catch{status.textContent='Enter a valid HTTPS URL without credentials.';return}
   if(!name){status.textContent='Enter a source name.';return}
   const items=readCustomSources();
-  if(items.length>=50){status.textContent='Maximum 50 custom sources.';return}
+  const editUrl=form.dataset.editUrl||'';
+  if(!editUrl&&items.length>=50){status.textContent='Maximum 50 custom sources.';return}
   button.disabled=true;status.textContent='Validating source…';
   try{
-    const response=await fetch('/api/sources/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:[{name,url:url.href,enabled:true}]}),signal:AbortSignal.timeout(10000)});
+    const response=await fetch('/api/sources/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:[{name,url:url.href,enabled:editUrl?(items.find(x=>x.url===editUrl)?.enabled??true):true}]}),signal:AbortSignal.timeout(10000)});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Source validation failed.');
     const source=data.sources?.[0];
     if(!source||typeof source.url!=='string'||typeof source.name!=='string')throw Error('Invalid validation response.');
     const fresh=readCustomSources();
-    if(fresh.some(x=>x.url===source.url))throw Error('This source is already saved.');
-    if(fresh.length>=50)throw Error('Maximum 50 custom sources.');
-    fresh.push(source);
-    if(writeCustomSources(fresh)){form.reset();status.textContent='Source saved and URL syntax validated. Research integration is pending.'}
+    if(fresh.some(x=>x.url===source.url&&x.url!==editUrl))throw Error('This source is already saved.');
+    if(editUrl){const index=fresh.findIndex(x=>x.url===editUrl);if(index<0)throw Error('The original source was removed. Cancel editing and try again.');fresh[index]={...source,enabled:fresh[index].enabled}}
+    else{if(fresh.length>=50)throw Error('Maximum 50 custom sources.');fresh.push(source)}
+    if(writeCustomSources(fresh)){form.reset();delete form.dataset.editUrl;button.textContent='Add source';status.textContent='Source saved and URL syntax validated. Research integration is pending.'}
   }catch(error){status.textContent=error.name==='TimeoutError'?'Validation timed out. Try again.':(error.message||'Could not validate source. Try again.')}
   finally{button.disabled=false}
 });
+
+const customEditForm=document.querySelector('#customSourceForm');
+if(customEditForm){
+ const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Clear form / cancel edit';cancel.onclick=()=>{if(customEditForm.querySelector('button[type="submit"]').disabled)return;customEditForm.reset();delete customEditForm.dataset.editUrl;customEditForm.querySelector('button[type="submit"]').textContent='Add source';document.querySelector('#customSourceStatus').textContent=''};customEditForm.append(cancel);
+ const revalidate=document.createElement('button');revalidate.type='button';revalidate.textContent='Revalidate saved sources';revalidate.onclick=async()=>{const status=document.querySelector('#customSourceStatus');revalidate.disabled=true;const original=readCustomSources();try{const response=await fetch('/api/sources/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:original}),signal:AbortSignal.timeout(10000)});const data=await response.json();if(!response.ok)throw Error((Number.isInteger(data.index)?'Source '+(data.index+1)+': ':'')+(data.error||'Validation failed.'));if(!Array.isArray(data.sources))throw Error('Invalid validation response.');if(JSON.stringify(original)!==JSON.stringify(readCustomSources()))throw Error('Sources changed during validation. Try again.');if(writeCustomSources(data.sources))status.textContent='All saved source URLs passed syntax validation.'}catch(error){status.textContent=error.message||'Validation failed.'}finally{revalidate.disabled=false}};customEditForm.after(revalidate);
+}
