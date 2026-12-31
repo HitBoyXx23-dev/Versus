@@ -608,3 +608,95 @@ img,svg,video,canvas{max-width:100%}
   .sidebar{width:min(86vw,280px);min-width:min(86vw,280px);flex-basis:min(86vw,280px);left:calc(-1 * min(86vw,280px))}
   .sidebar.open{left:0}
 }
+
+
+/* Final classic mobile layout correction:
+   use transform for the off-canvas drawer (not a negative left offset),
+   and explicitly style the compact New Chat control. */
+@media(max-width:760px){
+  .sidebar{
+    position:fixed!important;
+    top:0!important;
+    bottom:0!important;
+    left:0!important;
+    width:min(86vw,310px)!important;
+    min-width:0!important;
+    max-width:310px!important;
+    height:100dvh;
+    flex:0 0 auto!important;
+    box-sizing:border-box!important;
+    transform:translateX(calc(-100% - 2px));
+    transition:transform .2s ease;
+    will-change:transform;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    z-index:130!important;
+  }
+  .sidebar.open{
+    left:0!important;
+    transform:translateX(0)!important;
+  }
+  .main{min-width:0!important;width:100%!important;flex:1 1 0!important}
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    min-width:0;
+    width:100%;
+    box-sizing:border-box;
+  }
+  .mobile-menu{
+    display:grid!important;
+    place-items:center;
+    appearance:none!important;
+    -webkit-appearance:none!important;
+    width:36px!important;
+    min-width:36px!important;
+    height:36px!important;
+    flex:0 0 36px!important;
+    padding:0!important;
+    margin:0!important;
+    border:0!important;
+    border-radius:5px!important;
+    background:transparent!important;
+    color:#eee!important;
+    box-shadow:none!important;
+    font-size:20px!important;
+    line-height:1!important;
+  }
+  .app-title{
+    display:block;
+    min-width:0;
+    flex:1 1 auto;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  #mobileNewChat{
+    display:grid!important;
+    place-items:center;
+    appearance:none!important;
+    -webkit-appearance:none!important;
+    box-sizing:border-box!important;
+    width:34px!important;
+    min-width:34px!important;
+    height:34px!important;
+    flex:0 0 34px!important;
+    margin:0!important;
+    padding:0!important;
+    border:1px solid #303030!important;
+    border-radius:5px!important;
+    background:#111!important;
+    color:#eee!important;
+    box-shadow:none!important;
+    font:inherit!important;
+    font-size:20px!important;
+    line-height:1!important;
+    cursor:pointer;
+  }
+  #mobileNewChat:hover,#mobileNewChat:focus{
+    background:#191919!important;
+    border-color:#4a4a4a!important;
+    outline:none!important;
+  }
+}
