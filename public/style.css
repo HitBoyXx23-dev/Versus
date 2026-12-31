@@ -675,3 +675,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .modal-head button{width:44px;height:44px;flex-basis:44px}
  .modal{border-radius:16px 16px 0 0}
 }
+
+/* Compact, readable source references in the chat transcript. */
+.source-label{margin:18px 0 8px;color:#aaa;font-size:12px;font-weight:600}
+.source-strip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;min-width:0}
+.assistant .bubble a.source-chip,.source-chip{box-sizing:border-box;min-width:0;max-width:min(100%,275px);min-height:48px;gap:9px;padding:9px 11px;background:#171717;border:1px solid #303030;border-radius:9px;color:#e4e4e4;text-decoration:none}
+.source-chip .favicon{flex:0 0 24px;width:24px;height:24px;border-radius:6px;background:#303030;color:#eee;font-size:12px}
+.source-chip span:last-child{min-width:0;flex:1}
+.source-chip b{display:block;font-size:12px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.source-chip small{font-size:11px;line-height:1.45;color:#aaa}
+.source-list{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.source-item{min-width:0;background:#141414;border-color:#303030;border-radius:9px;padding:12px;overflow-wrap:anywhere}
+.source-item small{display:block;margin-top:4px}
+.source-item:hover{transform:none}
+.source-warning{border-left:2px solid #777;padding-left:10px;margin:8px 0;line-height:1.5}
+@media(hover:hover) and (pointer:fine){.assistant .bubble a.source-chip:hover,.source-chip:hover{background:#222;border-color:#505050}}
+@media(max-width:760px){.source-list,.source-strip{display:grid;grid-template-columns:minmax(0,1fr)}.assistant .bubble a.source-chip,.source-chip{max-width:none;width:100%;min-height:52px}}
