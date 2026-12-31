@@ -773,3 +773,40 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .match-navigator button:focus-visible{outline:2px solid #aaa}
 @media(hover:hover) and (pointer:fine){.match-navigator button:not(:disabled):hover{background:#303030}}
 @media(max-width:760px){.match-navigator button{width:44px;height:44px}}
+
+/* Phone layout: safe areas, narrow screens and keyboard-aware menus. */
+@media(max-width:760px){
+ .app{width:100%;max-width:100%;overflow:hidden}
+ .main,.chat,.messages,.composer-wrap{min-width:0;max-width:100%}
+ .chat,.settings-page{overscroll-behavior-y:contain}
+ .sidebar{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom));height:var(--visual-height,100dvh)}
+ .topbar{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+ .mobile-menu{width:44px;height:44px;flex:0 0 44px;margin:0;padding:0}
+ .app-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .mode-wrap{min-width:0}
+ .mode-button{width:clamp(90px,36vw,156px);max-width:100%;height:44px;gap:6px}
+ .mode-menu{top:calc(56px + env(safe-area-inset-top));max-height:calc(var(--visual-height,100dvh) - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ .mode-list{min-height:0;overscroll-behavior:contain}
+ .mode-search-wrap{min-height:44px;flex-shrink:0}
+ .mode-search-wrap input,.theory-form textarea,.theory-form select{font-size:16px}
+ .mode-close{width:44px;height:44px}
+ .mode-tab{height:36px}
+ .messages{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+ .assistant .bubble table,.assistant .bubble pre{display:block;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+ .assistant .bubble img,.assistant .bubble video{max-width:100%;height:auto}
+ .composer-wrap{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ .composer textarea{max-height:min(32vh,calc(var(--visual-height,100dvh) * .28));min-height:34px}
+ .composer-bottom{min-width:0;flex-wrap:wrap}
+ .theory-toggle{min-height:44px;margin-right:0}
+ .accuracy-hint{min-height:3em;text-wrap:balance}
+ .modal{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+ .smart-select{min-width:0}
+ .match-navigator{top:0}
+}
+@media(max-width:360px){
+ .topbar{gap:4px}
+ .mobile-new-chat{flex:0 0 44px}
+ .messages{padding-inline:12px}
+ .composer{padding-inline:9px}
+ .hero{padding-inline:14px}
+}
