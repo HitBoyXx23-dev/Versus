@@ -723,3 +723,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .history-search:focus{outline:1px solid #888;outline-offset:1px}
 .history-search-empty{padding:10px;margin:0;color:#aaa;font-size:13px;line-height:1.5}
 @media(max-width:760px){.history-search{height:44px;font-size:16px}}
+
+/* Flat, accessible message actions. */
+.msg:has(>.message-actions){flex-direction:column;align-items:flex-start}
+.msg.user:has(>.message-actions){align-items:flex-end}
+.message-actions{display:flex;align-items:center;gap:6px;margin-top:5px;min-height:32px;color:#aaa}
+.message-copy{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:6px;background:transparent;color:#aaa;cursor:pointer}
+.message-copy:focus-visible{outline:2px solid #aaa;outline-offset:1px}
+.message-action-status{font-size:12px;color:#aaa}
+@media(hover:hover) and (pointer:fine){.message-copy:hover{background:#242424;color:#fff}}
+@media(max-width:760px){.message-copy{width:44px;height:44px}.message-actions{min-height:44px}}
