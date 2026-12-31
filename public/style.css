@@ -716,3 +716,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .hero h1{font-size:clamp(28px,8vw,36px)}
  .hero p{max-width:340px;font-size:14px;margin-top:10px}
 }
+
+/* Local conversation search. */
+.history-search{box-sizing:border-box;width:100%;min-width:0;flex:0 0 auto;height:38px;margin:8px 0 6px;padding:0 10px;border:1px solid #303030;border-radius:8px;background:#171717;color:#eee;font:inherit;font-size:13px;color-scheme:dark}
+.history-search::placeholder{color:#a0a0a0}
+.history-search:focus{outline:1px solid #888;outline-offset:1px}
+.history-search-empty{padding:10px;margin:0;color:#aaa;font-size:13px;line-height:1.5}
+@media(max-width:760px){.history-search{height:44px;font-size:16px}}
