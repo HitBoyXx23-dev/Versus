@@ -691,3 +691,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .source-warning{border-left:2px solid #777;padding-left:10px;margin:8px 0;line-height:1.5}
 @media(hover:hover) and (pointer:fine){.assistant .bubble a.source-chip:hover,.source-chip:hover{background:#222;border-color:#505050}}
 @media(max-width:760px){.source-list,.source-strip{display:grid;grid-template-columns:minmax(0,1fr)}.assistant .bubble a.source-chip,.source-chip{max-width:none;width:100%;min-height:52px}}
+
+/* Subtle loading states, without implying model inference or fake progress. */
+.typing{display:inline-flex;align-items:center;gap:9px;color:#b5b5b5;font-size:14px;line-height:1.5;max-width:100%}
+.typing:after{display:none}
+.typing:before{content:"";width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#ddd;animation:versusBusyPulse 1.4s ease-in-out infinite}
+.research-loader{min-height:30px;gap:10px;align-items:center;color:#b5b5b5;font-size:14px;line-height:1.5}
+.research-orbit{box-sizing:border-box;width:18px;height:18px;flex:0 0 18px;border:2px solid #444;border-top-color:#ddd;border-radius:50%;animation:researchRotate 1s linear infinite}
+.research-orbit i{display:none}
+.research-stage{min-width:0;overflow-wrap:anywhere;animation:none;letter-spacing:normal}
+.research-dots{display:none}
+.image-id-status.loading:after{border-color:#444;border-top-color:#ddd;animation-duration:1s}
+@keyframes versusBusyPulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+.no-animations .typing:before,.no-animations .research-orbit,.no-animations .image-id-status.loading:after{animation:none!important}
+@media(max-width:760px){.research-loader,.typing{font-size:14px;align-items:center}}
+@media(prefers-reduced-motion:reduce){.typing:before,.research-orbit,.image-id-status.loading:after{animation:none!important}}
