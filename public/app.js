@@ -207,4 +207,28 @@ const CUSTOM_SOURCE_KEY='versus-custom-sources-v1';
 function readCustomSources(){try{const data=JSON.parse(localStorage.getItem(CUSTOM_SOURCE_KEY)||'[]');return Array.isArray(data)?data.filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string'):[]}catch{return[]}}
 function writeCustomSources(items){try{localStorage.setItem(CUSTOM_SOURCE_KEY,JSON.stringify(items));renderCustomSources();return true}catch{document.querySelector('#customSourceStatus').textContent='Could not save sources on this device.';return false}}
 function renderCustomSources(){const box=document.querySelector('#customSourceList');if(!box)return;box.replaceChildren();const items=readCustomSources();if(!items.length){box.textContent='No custom sources saved.';return}items.forEach((item,index)=>{const row=document.createElement('div');row.className='custom-source-row';const info=document.createElement('div');const name=document.createElement('b');name.textContent=item.name;const url=document.createElement('small');url.textContent=item.url;info.append(name,url);const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.enabled?'Enabled':'Disabled';toggle.setAttribute('aria-pressed',String(!!item.enabled));toggle.onclick=()=>{const fresh=readCustomSources();if(fresh[index]?.url!==item.url)return;fresh[index].enabled=!item.enabled;writeCustomSources(fresh)};const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{const fresh=readCustomSources();if(fresh[index]?.url!==item.url)return;fresh.splice(index,1);writeCustomSources(fresh)};row.append(info,toggle,remove);box.append(row)})}
-document.querySelector('#customSourceForm')?.addEventListener('submit',e=>{e.preventDefault();const status=document.querySelector('#customSourceStatus');const name=document.querySelector('#customSourceName').value.trim();let url;try{url=new URL(document.querySelector('#customSourceUrl').value.trim());if(url.protocol!=='https:'||url.username||url.password)throw Error();url.hash=''}catch{status.textContent='Enter a valid HTTPS URL without credentials.';return}const items=readCustomSources();if(!name){status.textContent='Enter a source name.';return}if(items.some(x=>x.url===url.href)){status.textContent='This source is already saved.';return}if(items.length>=50){status.textContent='Maximum 50 custom sources.';return}items.push({name,url:url.href,enabled:true});if(writeCustomSources(items)){e.target.reset();status.textContent='Source saved. Research integration is pending.'}});
+document.querySelector('#customSourceForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const form=e.target,status=document.querySelector('#customSourceStatus'),button=form.querySelector('button[type="submit"]');
+  if(button.disabled)return;
+  const name=document.querySelector('#customSourceName').value.trim();
+  let url;
+  try{url=new URL(document.querySelector('#customSourceUrl').value.trim());if(url.protocol!=='https:'||url.username||url.password)throw Error();url.hash=''}catch{status.textContent='Enter a valid HTTPS URL without credentials.';return}
+  if(!name){status.textContent='Enter a source name.';return}
+  const items=readCustomSources();
+  if(items.length>=50){status.textContent='Maximum 50 custom sources.';return}
+  button.disabled=true;status.textContent='Validating source…';
+  try{
+    const response=await fetch('/api/sources/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sources:[{name,url:url.href,enabled:true}]}),signal:AbortSignal.timeout(10000)});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||'Source validation failed.');
+    const source=data.sources?.[0];
+    if(!source||typeof source.url!=='string'||typeof source.name!=='string')throw Error('Invalid validation response.');
+    const fresh=readCustomSources();
+    if(fresh.some(x=>x.url===source.url))throw Error('This source is already saved.');
+    if(fresh.length>=50)throw Error('Maximum 50 custom sources.');
+    fresh.push(source);
+    if(writeCustomSources(fresh)){form.reset();status.textContent='Source saved and URL syntax validated. Research integration is pending.'}
+  }catch(error){status.textContent=error.name==='TimeoutError'?'Validation timed out. Try again.':(error.message||'Could not validate source. Try again.')}
+  finally{button.disabled=false}
+});
