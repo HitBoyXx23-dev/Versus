@@ -1519,42 +1519,64 @@ def parse_custom_source(source,query,mode):
     return SourcePage(source["name"]+" (custom)",host,title,page_url,summary[:3000],stats,None,source["priority"]+min(35,len(stats)*3.5)+40,source["kind"])
 
 def source_disagreement_details(pages):
-    """Return disagreements with the exact source pages that made each claim."""
+    """Keep every distinct, attributable claim instead of reducing a dispute to two extremes."""
     details = []
     for key, scorer in (("tier", tier_score), ("speed", speed_score)):
-        claims = {}
+        claims_by_host = {}
         for page in pages:
             value = page.stats.get(key)
             if not value or not usable_stat(key, value):
                 continue
             score = scorer(value)
-            if score is not None:
-                claims.setdefault(page.host, {"score": score, "name": page.site_name, "value": clean_text(value)[:180], "title": page.title, "url": page.url, "kind": page.kind})
-        if len(claims) < 2:
+            if score is None:
+                continue
+            claim = {
+                "score": score,
+                "name": page.site_name,
+                "value": clean_text(value)[:500],
+                "title": page.title,
+                "url": page.url,
+                "kind": page.kind,
+                "host": page.host,
+            }
+            # Keep the best attributable page per host, while retaining every
+            # independent source host in the comparison.
+            previous = claims_by_host.get(page.host)
+            if previous is None or len(claim["value"]) > len(previous["value"]):
+                claims_by_host[page.host] = claim
+        claims = list(claims_by_host.values())
+        if len(claims) < 2 or len({claim["score"] for claim in claims}) < 2:
             continue
-        low = min(claims.values(), key=lambda item: item["score"])
-        high = max(claims.values(), key=lambda item: item["score"])
-        if high["score"] != low["score"]:
-            details.append({"field": key, "lower_claim": {k: v for k, v in low.items() if k != "score"}, "higher_claim": {k: v for k, v in high.items() if k != "score"}, "explanation": "Different forms, continuities, or scaling interpretations may explain this difference."})
+        claims.sort(key=lambda item: (item["score"], item["name"].casefold()))
+        public_claims = [{k: v for k, v in claim.items() if k != "score"} for claim in claims]
+        details.append({
+            "field": key,
+            "claims": public_claims,
+            "lower_claim": public_claims[0],
+            "higher_claim": public_claims[-1],
+            "explanation": (
+                "Sources disagree. Compare each linked page and check whether the "
+                "claims refer to physical statistics, powered states, different forms, "
+                "continuities, or different scaling interpretations. Versus does not "
+                "treat the highest tier as automatically correct."
+            ),
+        })
     return details
+
 
 def source_disagreement_warnings(pages):
     warnings = []
-    for key, scorer in (("tier", tier_score), ("speed", speed_score)):
-        claims = {}
-        for page in pages:
-            value = page.stats.get(key)
-            if not value or not usable_stat(key, value):
-                continue
-            score = scorer(value)
-            if score is not None:
-                claims.setdefault(page.host, (score, page.site_name, clean_text(value)[:180]))
-        if len(claims) < 2:
-            continue
-        low = min(claims.values(), key=lambda item: item[0])
-        high = max(claims.values(), key=lambda item: item[0])
-        if high[0] != low[0]:
-            warnings.append(f"Source disagreement ({key}): {low[1]} reports {low[2]}; {high[1]} reports {high[2]}. Different forms, continuities or scaling interpretations may explain this.")
+    for detail in source_disagreement_details(pages):
+        claims = detail["claims"]
+        summary = "; ".join(
+            f"{claim['name']} reports {claim['value']}"
+            for claim in claims
+        )
+        warnings.append(
+            f"Source disagreement ({detail['field']}): {summary}. "
+            "Check whether the claims describe physical statistics, powered states, "
+            "different forms, continuities, or scaling interpretations."
+        )
     return warnings
 
 
