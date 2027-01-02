@@ -33,7 +33,7 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 USER_AGENT = os.getenv("SCRAPER_USER_AGENT", "VersusResearch/3.0 (local public-wiki comparison tool)")
 TIMEOUT = int(os.getenv("HTTP_TIMEOUT", "12"))
-PROFILE_CACHE_VERSION = "fullcanon-v25"
+PROFILE_CACHE_VERSION = "fullcanon-v26"
 CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "21600"))
 MAX_WORKERS = int(os.getenv("MAX_WORKERS", "10"))
 
