@@ -210,28 +210,73 @@
     </section>
 
     <section class="settings-page" id="aboutPage">
-      <div class="settings-shell">
-        <div class="settings-header">
+      <div class="settings-shell about-shell">
+        <div class="settings-header about-header">
+          <span class="about-eyebrow">THE PROJECT</span>
           <h1>About Versus</h1>
-          <p>A character battle and matchup analysis project.</p>
+          <p>A source-driven character matchup and research tool. Built around structured data, transparent rules, and evidence you can check.</p>
         </div>
-        <div class="settings-group">
-          <h2>About</h2>
-          <div class="setting-row">
-            <div><b>Versus</b><span>Compare fictional characters across anime, manga, comics, games, novels, films, and more. Explore abilities, scaling, evidence, and possible win conditions.</span></div>
-          </div>
-          <div class="setting-row">
-            <div><b>Open-source project</b><span>View the source code, follow development, report issues, and contribute on GitHub.</span></div>
-            <a class="secondary-button about-github-link" href="https://github.com/HitBoyXx23-dev/Versus" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
-          </div>
-        </div>
-        <div class="settings-group">
-          <h2>Project repository</h2>
-          <div class="setting-row">
-            <div><b>HitBoyXx23-dev / Versus</b><span>Source code and project development.</span></div>
-            <a class="about-repo-url" href="https://github.com/HitBoyXx23-dev/Versus" target="_blank" rel="noopener noreferrer">github.com/HitBoyXx23-dev/Versus ↗</a>
+
+        <div class="about-feature">
+          <div class="about-feature-icon" aria-hidden="true">∑</div>
+          <div class="about-feature-copy">
+            <span class="about-kicker">IMPORTANT DISTINCTION</span>
+            <h2>Versus does not use AI to generate its answers.</h2>
+            <p>There is no generative AI model or large language model writing matchup responses, choosing winners, or inventing character abilities. Versus uses programmed logic, structured source data, and deterministic comparison rules.</p>
+            <span class="about-no-ai-label"><span aria-hidden="true">●</span> No generative AI / LLM powering comparisons</span>
           </div>
         </div>
+
+        <div class="about-section-heading">
+          <h2>How Versus works</h2>
+          <p>Matchups are processed through a defined research and comparison pipeline.</p>
+        </div>
+        <div class="about-process-grid">
+          <article class="about-process-card">
+            <span class="about-step">01</span>
+            <h3>Find source information</h3>
+            <p>Versus checks configured public wiki and reference pages, then extracts available character details, feats, abilities, and scaling information.</p>
+          </article>
+          <article class="about-process-card">
+            <span class="about-step">02</span>
+            <h3>Apply comparison rules</h3>
+            <p>Its code evaluates structured stats and applies the selected modes, such as continuity, form, equal speed, or other matchup rules.</p>
+          </article>
+          <article class="about-process-card">
+            <span class="about-step">03</span>
+            <h3>Build the result</h3>
+            <p>Versus formats the verdict, reasoning, matchup factors, and source references using predefined logic and response templates.</p>
+          </article>
+        </div>
+
+        <div class="about-section-heading">
+          <h2>What about image identification?</h2>
+          <p>This feature uses a separate external matching process.</p>
+        </div>
+        <div class="about-info-card">
+          <h3>Reverse-image matching, not AI-generated answers</h3>
+          <p>When you upload an image, Versus can check external reverse-image and anime-scene matching services, including SauceNAO and trace.moe. These services return possible matches; Versus then formats the candidates and confidence information. This is separate from matchup reasoning and does not mean an AI model writes the chat responses.</p>
+        </div>
+
+        <div class="about-section-heading">
+          <h2>Evidence and accuracy</h2>
+          <p>Results should be verifiable, not taken as unquestionable facts.</p>
+        </div>
+        <div class="about-info-card">
+          <h3>Sources can disagree</h3>
+          <p>Character profiles and fan scaling are not always consistent. Different forms, continuities, translations, and interpretations can produce conflicting claims. Versus aims to show its source pages and identify disagreements, but its extraction, scoring, and conclusions can still be incomplete or wrong. Check the linked evidence when accuracy matters.</p>
+        </div>
+
+        <div class="about-repository-card">
+          <div class="about-repo-mark" aria-hidden="true">GH</div>
+          <div class="about-repo-copy">
+            <span class="about-kicker">OPEN SOURCE</span>
+            <h2>Built in the open.</h2>
+            <p>Explore the code, follow updates, report bugs, or contribute to Versus on GitHub.</p>
+            <a class="about-github-button" href="https://github.com/HitBoyXx23-dev/Versus" target="_blank" rel="noopener noreferrer">View HitBoyXx23-dev / Versus <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <p class="about-footer-note">Versus is an independent fan-made project and is not affiliated with the franchises or reference wikis it covers.</p>
       </div>
     </section>
 
@@ -331,6 +376,6 @@
     <div class="mode-settings-list" id="settingsModeList"></div><div class="mode-settings-footer"><span>Select multiple compatible rules. Source continuities remain mutually exclusive.</span><button id="doneModeSettings" type="button">Done</button></div>
   </div>
 </div>
-<script src="/app.js?v=versus-about-tab-1"></script>
+<script src="/app.js?v=versus-about-no-ai-2"></script>
 </body>
 </html>
