@@ -18,6 +18,7 @@
     <button class="nav-item new" id="newChat"><span class="nav-icon">✎</span>New chat</button>
     <button class="nav-item" id="sourceButton"><span class="nav-icon">▥</span>Sources</button>
     <button class="nav-item" id="settingsButton"><span class="nav-icon">⚙</span>Settings</button>
+    <button class="nav-item" id="aboutButton"><span class="nav-icon">ⓘ</span>About</button>
     <div class="section-label">Recent</div>
     <div class="history" id="history"></div>
   </aside>
@@ -208,6 +209,32 @@
       </div>
     </section>
 
+    <section class="settings-page" id="aboutPage">
+      <div class="settings-shell">
+        <div class="settings-header">
+          <h1>About Versus</h1>
+          <p>A character battle and matchup analysis project.</p>
+        </div>
+        <div class="settings-group">
+          <h2>About</h2>
+          <div class="setting-row">
+            <div><b>Versus</b><span>Compare fictional characters across anime, manga, comics, games, novels, films, and more. Explore abilities, scaling, evidence, and possible win conditions.</span></div>
+          </div>
+          <div class="setting-row">
+            <div><b>Open-source project</b><span>View the source code, follow development, report issues, and contribute on GitHub.</span></div>
+            <a class="secondary-button about-github-link" href="https://github.com/HitBoyXx23-dev/Versus" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h2>Project repository</h2>
+          <div class="setting-row">
+            <div><b>HitBoyXx23-dev / Versus</b><span>Source code and project development.</span></div>
+            <a class="about-repo-url" href="https://github.com/HitBoyXx23-dev/Versus" target="_blank" rel="noopener noreferrer">github.com/HitBoyXx23-dev/Versus ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer class="composer-wrap" id="composerWrap">
       <div class="composer">
         <textarea id="prompt" rows="1" placeholder="Yogiri Takatou vs Rimuru Tempest"></textarea>
@@ -304,6 +331,6 @@
     <div class="mode-settings-list" id="settingsModeList"></div><div class="mode-settings-footer"><span>Select multiple compatible rules. Source continuities remain mutually exclusive.</span><button id="doneModeSettings" type="button">Done</button></div>
   </div>
 </div>
-<script src="/app.js?v=versus-typewriter-names-3"></script>
+<script src="/app.js?v=versus-about-tab-1"></script>
 </body>
 </html>
