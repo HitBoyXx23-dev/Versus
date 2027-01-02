@@ -139,6 +139,8 @@ CHARACTER_ALIASES = {
     "son goku xeno": "Xeno Goku",
     "rimuru": "Rimuru Tempest",
     "rimuru tempest": "Rimuru Tempest",
+    "shallow": "Shallow Vernal",
+    "shallow vernal": "Shallow Vernal",
     "saitama": "Saitama",
     "mumen rider": "Mumen Rider",
     "mumen": "Mumen Rider",
@@ -1684,6 +1686,8 @@ def research_character(query: str, mode: str = "all_fully_adapted", custom_sourc
         for p in sorted(found,key=lambda p:p.site_name.endswith(" (custom)"),reverse=True)[:8]
     ]
     display_title = canonical_q if mode == "pre_reincarnation" and MODE_QUERY_OVERRIDES.get((norm(query), mode)) else primary.title
+    if norm(canonical_q) == "shallow vernal":
+        display_title = "Shallow Vernal"
     canonical_norm = norm(CHARACTER_ALIASES.get(norm(query), query))
     if canonical_norm in {"satoru gojo", "kazuya kinoshita"}:
         fallback = KNOWN_CHARACTER_FALLBACKS.get(canonical_norm)
